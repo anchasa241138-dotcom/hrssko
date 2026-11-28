@@ -54,6 +54,10 @@
         /* View switching (Auth vs App) */
         .view-section { display: none !important; }
         .view-section.active { display: flex !important; animation: fadeIn 0.4s ease-in-out; }
+        /* Remember Login Session */
+        html.user-logged-in #view-auth { display: none !important; }
+        html.user-logged-in #view-app { display: flex !important; }
+
 
         /* Auth Tabs */
         .auth-tab { display: none; }
@@ -125,6 +129,11 @@
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        if (localStorage.getItem('is_logged_in') === 'true') {
+            document.documentElement.classList.add('user-logged-in');
+        }
+    </script>
 </head>
 <body class="bg-gray-50 h-screen overflow-hidden">
 
@@ -354,45 +363,21 @@
                             <span>การบริหารตำแหน่งว่าง</span>
                         </a>
                     </li>
-                    <!-- Staff Menus (All using 32-field table & modal) -->
-                    <!-- เมนูประเภทการจ้าง แยกประเภทด้วยแถบสี 5 ประเภท -->
+                    <!-- Staff Menus (ยุบรวม 5 ประเภทการจ้าง เป็นเมนูตำแหน่งทั้งหมด พร้อมตัวกรองภายใน) -->
                     <li>
-                        <a href="#" onclick="switchAppTab('tab-staff-moph', this, 'พนักงานราชการ')" class="sidebar-item sidebar-item-yellow flex items-center px-6 py-3 text-green-50 group">
-                            <i class="fas fa-user-tie w-6 text-yellow-400 group-hover:scale-110 transition-transform"></i>
-                            <span class="font-medium">พนักงานราชการ</span>
-                            <span class="ml-auto w-2.5 h-2.5 rounded-full bg-yellow-400 shadow-sm shadow-yellow-400/80" title="แถบสีเหลือง"></span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" onclick="switchAppTab('tab-staff-moph', this, 'ลูกจ้างประจำ')" class="sidebar-item sidebar-item-orange flex items-center px-6 py-3 text-green-50 group">
-                            <i class="fas fa-user w-6 text-orange-400 group-hover:scale-110 transition-transform"></i>
-                            <span class="font-medium">ลูกจ้างประจำ</span>
-                            <span class="ml-auto w-2.5 h-2.5 rounded-full bg-orange-400 shadow-sm shadow-orange-400/80" title="แถบสีส้ม"></span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" onclick="switchAppTab('tab-staff-moph', this, 'พนักงานกระทรวงสาธารณสุข')" class="sidebar-item sidebar-item-green flex items-center px-6 py-3 text-green-50 group">
-                            <i class="fas fa-user-md w-6 text-emerald-400 group-hover:scale-110 transition-transform"></i>
-                            <span class="font-medium">พนักงานกระทรวงสาธารณสุข</span>
-                            <span class="ml-auto w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/80" title="แถบสีเขียว"></span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" onclick="switchAppTab('tab-staff-moph', this, 'ลูกจ้างชั่วคราว (รายเดือน)')" class="sidebar-item sidebar-item-sky flex items-center px-6 py-3 text-green-50 group">
-                            <i class="fas fa-user-clock w-6 text-sky-400 group-hover:scale-110 transition-transform"></i>
-                            <span class="font-medium">ลูกจ้างชั่วคราว (รายเดือน)</span>
-                            <span class="ml-auto w-2.5 h-2.5 rounded-full bg-sky-400 shadow-sm shadow-sky-400/80" title="แถบสีฟ้า"></span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" onclick="switchAppTab('tab-staff-moph', this, 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา')" class="sidebar-item sidebar-item-pink flex items-center px-6 py-3 text-green-50 group">
-                            <i class="fas fa-users w-6 text-pink-400 group-hover:scale-110 transition-transform"></i>
-                            <span class="text-sm font-medium">ลูกจ้างรายวัน/จ้างเหมา</span>
-                            <span class="ml-auto w-2.5 h-2.5 rounded-full bg-pink-400 shadow-sm shadow-pink-400/80" title="แถบสีชมพู"></span>
+                        <a href="#" id="menu-staff-all" onclick="switchAppTab('tab-staff-moph', this, 'ALL')" class="sidebar-item flex items-center px-6 py-3 text-green-50 group">
+                            <i class="fas fa-users-cog w-6 text-emerald-300 group-hover:scale-110 transition-transform"></i>
+                            <span class="font-medium">ตำแหน่งทั้งหมด</span>
+                            <span class="ml-auto flex items-center -space-x-1" title="รวม 5 ประเภทการจ้าง: พนักงานราชการ, ลูกจ้างประจำ, พนักงานกระทรวงสาธารณสุข, ลูกจ้างชั่วคราว (รายเดือน), ลูกจ้างรายวัน/จ้างเหมา">
+                                <span class="w-2 h-2 rounded-full bg-yellow-400 border border-emerald-900"></span>
+                                <span class="w-2 h-2 rounded-full bg-orange-400 border border-emerald-900"></span>
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 border border-emerald-900"></span>
+                                <span class="w-2 h-2 rounded-full bg-sky-400 border border-emerald-900"></span>
+                                <span class="w-2 h-2 rounded-full bg-pink-400 border border-emerald-900"></span>
+                            </span>
                         </a>
                     </li>
                     <li><a href="#" onclick="switchAppTab('tab-movement', this)" class="sidebar-item flex items-center px-6 py-3 text-green-50"><i class="fas fa-exchange-alt w-6"></i><span>ความเคลื่อนไหวตำแหน่ง</span></a></li>
-                    <li><a href="#" class="sidebar-item flex items-center px-6 py-3 text-green-50"><i class="fas fa-bell w-6 relative"><span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full h-3 w-3 flex items-center justify-center">3</span></i><span>แจ้งเตือนใบประกอบฯ</span></a></li>
                 </ul>
             </nav>
             
@@ -957,7 +942,7 @@
                                       <td class="text-center">01/10/2568</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="หน่วยงานขอสรรหาทดแทน" data-opresult="รอพิจารณา">
@@ -982,7 +967,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="นพ.สสจ. พิจารณาผลการสรรหา" data-opresult="ผ่าน">
@@ -1007,7 +992,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="ไม่มีผู้สมัคร/ไม่มีผู้ผ่านการคัดเลือก/เปลี่ยนเงื่อนไข" data-opresult="ไม่ผ่าน">
@@ -1032,7 +1017,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="หน่วยงานยังไม่ขอใช้" data-opresult="-">
@@ -1057,7 +1042,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="บันทึกในระบบ HROPS" data-opresult="ผ่าน">
@@ -1082,7 +1067,7 @@
                                       <td class="text-center">01/10/2569</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="บันทึกในระบบ HROPS" data-opresult="ผ่าน">
@@ -1107,7 +1092,7 @@
                                       <td class="text-center">01/09/2569</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="เผยแพร่/ประชาสัมพันธ์ประกาศรับสมัคร/สรรหา" data-opresult="รอพิจารณา">
@@ -1132,7 +1117,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="เรียกรายงานตัว/ทำสัญญาจ้าง" data-opresult="ผ่าน">
@@ -1157,7 +1142,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="นพ.สสจ. ลงนามสัญญา/คำสั่งจ้าง" data-opresult="ผ่าน">
@@ -1182,7 +1167,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                                   <tr class="hover:bg-gray-50 transition" data-opstatus="อัตราว่าง" data-opresult="-">
@@ -1207,7 +1192,7 @@
                                       <td class="text-center">-</td>
                                       <td class="text-center">
                                           <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                                          <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                                       </td>
                                   </tr>
                             </tbody>
@@ -1215,11 +1200,14 @@
                     </div>
                 </div>
 
-<!-- APP TAB 3: STAFF MOPH -->
+<!-- APP TAB 3: STAFF MOPH (ตำแหน่งทั้งหมด รวม 5 ประเภทการจ้าง) -->
                   <div id="tab-staff-moph" class="app-tab-content h-full hidden">
                       <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col h-full">
-                          <div class="flex items-center justify-between mb-4">
-                              <h3 class="text-lg font-bold text-gray-700">รายชื่อพนักงานกระทรวงสาธารณสุขทั้งหมด</h3>
+                          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                              <div>
+                                  <h3 class="text-lg font-bold text-gray-700">รายชื่อตำแหน่งทั้งหมด</h3>
+                                  <p class="text-xs text-gray-500 mt-0.5">รวม 5 ประเภทการจ้าง สามารถคลิกกรองประเภทการจ้างหรือค้นหาข้อมูลได้ทันที</p>
+                              </div>
                               <div class="flex items-center gap-2">
                                   <label class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition shadow-sm text-sm font-medium cursor-pointer" title="นำเข้าข้อมูลจาก Excel">
                                       <i class="fas fa-file-excel mr-1"></i> นำเข้า Excel
@@ -1228,9 +1216,42 @@
                                   <button onclick="exportStaffExcel()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition shadow-sm text-sm font-medium" title="ดาวน์โหลดเป็น Excel">
                                       <i class="fas fa-download mr-1"></i> ส่งออก Excel
                                   </button>
+                                  <button type="button" onclick="clearAllStaffData()" class="bg-rose-50 text-rose-600 border border-rose-200 px-3.5 py-2 rounded-md hover:bg-rose-600 hover:text-white transition shadow-sm text-sm font-medium flex items-center gap-1.5" title="ล้างข้อมูลทั้งหมดในตารางนี้">
+                                      <i class="fas fa-trash-alt text-xs"></i> ล้างข้อมูลทั้งหมด
+                                  </button>
                                   <button onclick="openStaffModal()" class="bg-moph text-white px-4 py-2 rounded-md hover:bg-moph/90 transition shadow-sm text-sm font-medium">
                                       <i class="fas fa-plus mr-1"></i> เพิ่มข้อมูลพนักงาน
                                   </button>
+                              </div>
+                          </div>
+                          
+                          <!-- FILTER BAR: ตัวกรองประเภทการจ้าง (Dropdown Select เริ่มต้นเป็นทั้งหมด) -->
+                          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 bg-gray-50/80 rounded-xl border border-gray-200">
+                              <div class="flex flex-wrap items-center gap-3">
+                                  <label for="staff-type-filter" class="text-xs font-bold text-gray-700 flex items-center gap-1.5 shrink-0">
+                                      <i class="fas fa-filter text-moph"></i> กรองประเภทการจ้าง:
+                                  </label>
+                                  <div class="relative inline-block">
+                                      <select id="staff-type-filter" onchange="filterStaffTableByType(this.value)" class="text-xs font-semibold text-gray-800 bg-white border border-gray-300 rounded-lg pl-3 pr-8 py-2 shadow-xs focus:ring-2 focus:ring-moph/40 focus:border-moph outline-none cursor-pointer transition appearance-none min-w-[280px]">
+                                          <option value="ALL" selected>ทั้งหมด (แสดงทุกประเภทการจ้าง)</option>
+                                          <option value="พนักงานราชการ">🟡 พนักงานราชการ</option>
+                                          <option value="ลูกจ้างประจำ">🟠 ลูกจ้างประจำ</option>
+                                          <option value="พนักงานกระทรวงสาธารณสุข">🟢 พนักงานกระทรวงสาธารณสุข</option>
+                                          <option value="ลูกจ้างชั่วคราว (รายเดือน)">🔵 ลูกจ้างชั่วคราว (รายเดือน)</option>
+                                          <option value="ลูกจ้างชั่วคราวรายวัน/จ้างเหมา">🟣 ลูกจ้างรายวัน/จ้างเหมา</option>
+                                      </select>
+                                      <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs"></i>
+                                  </div>
+                                  <span id="staff-type-count-badge" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                      <i class="fas fa-list-ul text-[10px]"></i>
+                                      <span>ทั้งหมด</span>
+                                  </span>
+                              </div>
+                              <div class="flex items-center gap-2 ml-auto">
+                                  <div class="relative">
+                                      <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                      <input type="text" id="staff-search-input" oninput="handleStaffSearch(this.value)" placeholder="ค้นหาตำแหน่ง, ชื่อ, หน่วยงาน..." class="pl-8 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-moph/40 w-56 shadow-sm">
+                                  </div>
                               </div>
                           </div>
                           
@@ -1674,6 +1695,9 @@
             
             // Bypass fetch completely for admin
             if (user === 'admin' && pass === 'admin1234') {
+                localStorage.setItem('is_logged_in', 'true');
+                localStorage.setItem('logged_user', user);
+                document.documentElement.classList.add('user-logged-in');
                 document.getElementById('view-auth').classList.remove('active');
                 document.getElementById('view-app').classList.add('active');
                 e.target.reset();
@@ -1681,14 +1705,21 @@
             }
             
             try {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                const headers = { 'Content-Type': 'application/json' };
+                if (csrfMeta) headers['X-CSRF-TOKEN'] = csrfMeta.content;
+                
                 const res = await fetch('/api/login', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    headers: headers,
                     body: JSON.stringify({ username: user, password: pass })
                 });
                 const data = await res.json();
                 
                 if (data.success) {
+                    localStorage.setItem('is_logged_in', 'true');
+                    localStorage.setItem('logged_user', user);
+                    document.documentElement.classList.add('user-logged-in');
                     document.getElementById('view-auth').classList.remove('active');
                     document.getElementById('view-app').classList.add('active');
                     e.target.reset();
@@ -1701,7 +1732,15 @@
         }
 
         async function handleLogout() {
-            await fetch('/api/logout', { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }});
+            try {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                if (csrfMeta) {
+                    await fetch('/api/logout', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrfMeta.content }});
+                }
+            } catch(e) {}
+            localStorage.removeItem('is_logged_in');
+            localStorage.removeItem('logged_user');
+            document.documentElement.classList.remove('user-logged-in');
             document.getElementById('view-app').classList.remove('active');
             document.getElementById('view-auth').classList.add('active');
             switchAuthTab('login');
@@ -1868,7 +1907,7 @@
                 <td class="text-center">-</td>
                 <td class="text-center">
                     <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                    <button class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                    <button class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                 </td>
             `;
 
@@ -2081,12 +2120,20 @@
 
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Force reset storage once so the user sees the new mock rows and synced staff records
-            if (!localStorage.getItem('mock_rows_initialized_v5')) {
-                localStorage.removeItem('vacant_table_data');
-                localStorage.removeItem('staff_data_พนักงานกระทรวงสาธารณสุข');
-                localStorage.removeItem('staff_data_พนักงานราชการ');
-                localStorage.setItem('mock_rows_initialized_v5', 'true');
+            // Clean all imported staff data so the table is completely fresh and clean
+            if (!localStorage.getItem('clear_imported_v7')) {
+                const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
+                allTypes.forEach(t => localStorage.removeItem('staff_data_' + t));
+                localStorage.setItem('is_logged_in', 'true');
+                localStorage.setItem('clear_imported_v7', 'true');
+            }
+            // Auto restore login session on refresh
+            if (localStorage.getItem('is_logged_in') === 'true') {
+                const va = document.getElementById('view-auth');
+                const vp = document.getElementById('view-app');
+                if (va) va.classList.remove('active');
+                if (vp) vp.classList.add('active');
+                document.documentElement.classList.add('user-logged-in');
             }
             loadFromLocalStorage();
             loadStaffFromStorage();
@@ -2178,36 +2225,108 @@
                 "เลขใบประกอบ", "ใบประกอบ", "วันออกใบประกอบ", "วันหมดอายุ", "สถาบันออกใบประกอบ"
             ];
             
-            let csvContent = "\uFEFF" + headers.join(",") + "\n";
             const tbody = document.getElementById("staff-moph-table-body");
-            const rows = tbody.querySelectorAll("tr");
+            if (!tbody) {
+                alert('ไม่พบตารางข้อมูลตำแหน่ง');
+                return;
+            }
             
-            rows.forEach(row => {
-                if (row.innerText.includes("กำลังโหลดข้อมูล") || row.innerText.includes("ยังไม่มีข้อมูล")) return;
+            const rows = tbody.querySelectorAll("tr");
+            let aoaData = [headers];
+            let exportRowCount = 0;
+            
+            rows.forEach((row, rowIndex) => {
+                if (row.id === 'staff-empty-filter-row' || row.style.display === 'none') return;
+                const rowText = row.innerText || '';
+                if (rowText.includes("กำลังโหลดข้อมูล") || rowText.includes("ยังไม่มีข้อมูล")) return;
+                
                 const cols = row.querySelectorAll("td");
-                if (cols.length < 32) return;
+                if (cols.length < 2) return;
                 
                 let rowData = [];
-                for (let i = 0; i < 32; i++) {
-                    let cellData = cols[i].innerText.trim();
-                    if (i === 18 || i === 27) { // เลขบัตรประชาชน หรือ เลขใบประกอบ
-                        cellData = '="' + cellData + '"';
-                    } else if (cellData.includes(",") || cellData.includes('"') || cellData.includes("\n")) {
-                        cellData = '"' + cellData.replace(/"/g, '""') + '"';
+                // Process each column up to header count (ignoring action buttons at end)
+                for (let i = 0; i < headers.length; i++) {
+                    if (i === 0) {
+                        // Clean row number
+                        rowData.push(exportRowCount + 1);
+                    } else if (i < cols.length) {
+                        // Extract text and strip any alert tooltips/icons
+                        let cellText = cols[i].innerText.trim();
+                        // For position number (col 1), remove any bell/warning text if any
+                        if (i === 1) {
+                            cellText = cellText.replace(/[\r\n]+/g, ' ').replace(/ใบประกอบฯ.*$/, '').trim();
+                        }
+                        rowData.push(cellText);
+                    } else {
+                        rowData.push("-");
                     }
-                    rowData.push(cellData);
                 }
-                csvContent += rowData.join(",") + "\n";
+                aoaData.push(rowData);
+                exportRowCount++;
             });
 
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = (window.currentStaffType || "ข้อมูลพนักงาน") + ".csv";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            if (exportRowCount === 0) {
+                alert('ไม่พบข้อมูลตำแหน่งสำหรับส่งออกตามเงื่อนไขที่เลือก');
+                return;
+            }
+
+            const filterName = (window.currentStaffFilter && window.currentStaffFilter !== 'ALL') ? ('รายชื่อตำแหน่ง_' + window.currentStaffFilter) : 'รายชื่อตำแหน่งทั้งหมด';
+            const fileName = filterName + "_" + new Date().toISOString().split("T")[0];
+
+            // Use SheetJS (XLSX) if available for genuine .xlsx download
+            if (typeof XLSX !== 'undefined') {
+                const ws = XLSX.utils.aoa_to_sheet(aoaData);
+                // Set column widths
+                const wscols = headers.map((h, idx) => ({ wch: Math.max(h.length * 2, idx === 18 ? 16 : 14) }));
+                ws['!cols'] = wscols;
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "รายชื่อตำแหน่ง");
+                XLSX.writeFile(wb, fileName + ".xlsx");
+            } else {
+                // Fallback to UTF-8 CSV
+                let csvContent = "\uFEFF";
+                aoaData.forEach(row => {
+                    const line = row.map(cell => {
+                        let str = String(cell || '');
+                        if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+                            return '"' + str.replace(/"/g, '""') + '"';
+                        }
+                        return str;
+                    }).join(",");
+                    csvContent += line + "\n";
+                });
+                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = fileName + ".csv";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        }
+
+                let pendingImportRows = null;
+        let pendingImportInput = null;
+
+        function closeImportConfirmModal() {
+            const modal = document.getElementById('importConfirmModal');
+            const card = document.getElementById('importConfirmCard');
+            if (card) {
+                card.classList.remove('scale-100', 'opacity-100');
+                card.classList.add('scale-95', 'opacity-0');
+            }
+            setTimeout(() => {
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }, 180);
+            if (pendingImportInput) {
+                pendingImportInput.value = '';
+                pendingImportInput = null;
+            }
+            pendingImportRows = null;
         }
 
         function importStaffExcel(input) {
@@ -2240,77 +2359,276 @@
                         input.value = '';
                         return;
                     }
-                    
-                    // เพิ่ม Popup ยืนยันก่อนนำเข้า
-                    const confirmMsg = 'พบข้อมูลจำนวน ' + validRows.length + ' รายการ ต้องการยืนยันการนำเข้าข้อมูลสู่ระบบหรือไม่?';
-                    if (!confirm(confirmMsg)) {
-                        input.value = '';
-                        return;
-                    }
-                    
-                    const tbody = document.getElementById('staff-moph-table-body');
-                    if (tbody.innerHTML.includes('กำลังโหลดข้อมูล...')) {
-                        tbody.innerHTML = '';
-                    }
-                    
-                    let addedCount = 0;
-                    validRows.forEach(row => {
-                        const safeGet = (index) => {
-                            if (row[index] === undefined || row[index] === null) return '-';
-                            return row[index].toString().trim() || '-';
-                        };
 
-                        const trHtml = `
-                            <td class="text-center sm-row-num"></td>
-                            <td class="text-center">${safeGet(1)}</td>
-                            <td class="text-center">${safeGet(2)}</td>
-                            <td class="text-center">${safeGet(3)}</td>
-                            <td class="text-center">${safeGet(4)}</td>
-                            <td class="text-center">${safeGet(5)}</td>
-                            <td class="text-center">${safeGet(6)}</td>
-                            <td class="text-center">${safeGet(7)}</td>
-                            <td class="text-center">${safeGet(8)}</td>
-                            <td class="text-center">${safeGet(9)}</td>
-                            <td class="text-center">${safeGet(10)}</td>
-                            <td class="text-center">${safeGet(11)}</td>
-                            <td class="text-center">${safeGet(12)}</td>
-                            <td class="text-center">${safeGet(13)}</td>
-                            <td class="text-center">${safeGet(14)}</td>
-                            <td class="text-center">${safeGet(15)}</td>
-                            <td class="text-center">${safeGet(16)}</td>
-                            <td class="text-center">${safeGet(17)}</td>
-                            <td class="text-center">${safeGet(18)}</td>
-                            <td class="text-center">${safeGet(19)}</td>
-                            <td class="text-center">${safeGet(20)}</td>
-                            <td class="text-center">${safeGet(21)}</td>
-                            <td class="text-center">${safeGet(22)}</td>
-                            <td class="text-center">${safeGet(23)}</td>
-                            <td class="text-center sticky right-0 bg-white">
-                                <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
-                                <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveStaffToStorage();"><i class="fas fa-trash"></i></button>
-                            </td>
-                        `;
-                        
-                        const tr = document.createElement('tr');
-                        tr.className = 'hover:bg-gray-50 transition';
-                        tr.innerHTML = trHtml;
-                        tbody.appendChild(tr);
-                        addedCount++;
+                    pendingImportRows = validRows;
+                    pendingImportInput = input;
+
+                    // แสดง Pop-up ยืนยันข้อมูลก่อนอัพโหลด (กลางหน้าจอ)
+                    const modal = document.getElementById('importConfirmModal');
+                    const card = document.getElementById('importConfirmCard');
+                    const fileNameEl = document.getElementById('import-preview-filename');
+                    const countEl = document.getElementById('import-preview-count');
+                    const previewTbody = document.getElementById('import-preview-tbody');
+                    const submitBtn = document.getElementById('import-confirm-submit-btn');
+
+                    if (fileNameEl) fileNameEl.innerText = file.name;
+                    if (countEl) countEl.innerText = validRows.length + ' รายการ';
+
+                    // แสดงตัวอย่าง 5 รายการแรก
+                    if (previewTbody) {
+                        previewTbody.innerHTML = '';
+                        const previewSlice = validRows.slice(0, 5);
+                        previewSlice.forEach((r, idx) => {
+                            const getC = (i) => (r[i] !== undefined && r[i] !== null && String(r[i]).trim() !== '') ? String(r[i]).trim() : '-';
+                            const tr = document.createElement('tr');
+                            tr.className = 'hover:bg-gray-50';
+                            tr.innerHTML = `
+                                <td class="py-1.5 px-2.5 text-center text-gray-400 font-medium">${idx + 1}</td>
+                                <td class="py-1.5 px-2.5 font-bold text-moph">${getC(1)}</td>
+                                <td class="py-1.5 px-2.5"><span class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-gray-100 text-gray-700 font-medium">${getC(2)}</span></td>
+                                <td class="py-1.5 px-2.5 text-gray-700">${getC(5)}</td>
+                                <td class="py-1.5 px-2.5 text-gray-700">${getC(11)}</td>
+                                <td class="py-1.5 px-2.5"><span class="text-[11px] font-semibold text-emerald-700">${getC(14)}</span></td>
+                            `;
+                            previewTbody.appendChild(tr);
+                        });
+                    }
+
+                    if (submitBtn) {
+                        submitBtn.onclick = function() {
+                            executeImportStaffRows(validRows);
+                            closeImportConfirmModal();
+                        };
+                    }
+
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    requestAnimationFrame(() => {
+                        card.classList.remove('scale-95', 'opacity-0');
+                        card.classList.add('scale-100', 'opacity-100');
                     });
-                    
-                    updateStaffRowNumbers();
-                    saveStaffToStorage();
-                    
-                    alert('นำเข้าข้อมูลสำเร็จจำนวน ' + addedCount + ' รายการ!');
                     
                 } catch(error) {
                     console.error(error);
                     alert('เกิดข้อผิดพลาดในการอ่านไฟล์ Excel กรุณาตรวจสอบรูปแบบไฟล์ครับ');
+                    input.value = '';
                 }
-                
-                input.value = '';
             };
             reader.readAsArrayBuffer(file);
+        }
+
+        function executeImportStaffRows(validRows) {
+            try {
+                const tbody = document.getElementById('staff-moph-table-body');
+                if (tbody.innerHTML.includes('กำลังโหลดข้อมูล...') || tbody.innerHTML.includes('ยังไม่มีข้อมูล')) {
+                    tbody.innerHTML = '';
+                }
+                
+                let addedCount = 0;
+                validRows.forEach(row => {
+                    const safeGet = (index) => {
+                        if (row[index] === undefined || row[index] === null) return '-';
+                        return row[index].toString().trim() || '-';
+                    };
+
+                    let rowStaffType = safeGet(14);
+                    if (!rowStaffType || rowStaffType === '-') {
+                        rowStaffType = (window.currentStaffFilter && window.currentStaffFilter !== 'ALL') ? window.currentStaffFilter : 'พนักงานกระทรวงสาธารณสุข';
+                    }
+
+                    const trHtml = `
+                        <td class="text-center sm-row-num"></td>
+                        <td class="text-center font-semibold text-moph">${safeGet(1)}${getLicenseExpiryAlert(safeGet(30))}</td>
+                        <td class="text-center">${safeGet(2)}</td>
+                        <td class="text-center">${safeGet(3)}</td>
+                        <td class="text-center">${safeGet(4)}</td>
+                        <td class="text-center">${safeGet(5)}</td>
+                        <td class="text-center">${safeGet(6)}</td>
+                        <td class="text-center">${safeGet(7)}</td>
+                        <td class="text-center">${safeGet(8)}</td>
+                        <td class="text-center">${safeGet(9)}</td>
+                        <td class="text-center">${safeGet(10)}</td>
+                        <td class="text-center">${safeGet(11)}</td>
+                        <td class="text-center">${safeGet(12)}</td>
+                        <td class="text-center">${safeGet(13)}</td>
+                        <td class="text-center font-semibold">${typeof getStaffTypeBadge === 'function' ? getStaffTypeBadge(rowStaffType) : rowStaffType}</td>
+                        <td class="text-center">${safeGet(15)}</td>
+                        <td class="text-center">${safeGet(16)}</td>
+                        <td class="text-center">${safeGet(17)}</td>
+                        <td class="text-center">${safeGet(18)}</td>
+                        <td class="text-center">${safeGet(19)}</td>
+                        <td class="text-center">${safeGet(20)}</td>
+                        <td class="text-center">${safeGet(21)}</td>
+                        <td class="text-center">${safeGet(22)}</td>
+                        <td class="text-center">${safeGet(23)}</td>
+                        <td class="text-center">${safeGet(24)}</td>
+                        <td class="text-center">${safeGet(25)}</td>
+                        <td class="text-center">${safeGet(26)}</td>
+                        <td class="text-center">${safeGet(27)}</td>
+                        <td class="text-center">${safeGet(28)}</td>
+                        <td class="text-center">${safeGet(29)}</td>
+                        <td class="text-center">${safeGet(30)}</td>
+                        <td class="text-center">${safeGet(31)}</td>
+                        <td class="text-center sticky right-0 bg-white shadow-sm border-l border-gray-200">
+                            <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
+                            <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteStaffRow(this)"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50 transition';
+                    tr.setAttribute('data-staff-type', rowStaffType);
+                    tr.innerHTML = trHtml;
+                    tbody.appendChild(tr);
+                    addedCount++;
+                });
+                
+                updateStaffRowNumbers();
+                saveStaffToStorage();
+                if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
+                if (typeof filterStaffTableByType === 'function') filterStaffTableByType(window.currentStaffFilter || 'ALL');
+                
+                // Centered modal success notification or alert
+                showCustomConfirm({
+                    title: 'นำเข้าข้อมูลสำเร็จ!',
+                    message: `นำเข้าข้อมูลสู่ระบบเรียบร้อยแล้ว จำนวน ${addedCount} รายการ`,
+                    confirmText: 'ตกลง',
+                    cancelText: 'ปิด',
+                    iconClass: 'fas fa-check-circle text-emerald-500'
+                });
+                
+            } catch(err) {
+                console.error(err);
+                alert('เกิดข้อผิดพลาดในการบันทึกข้อมูลเข้าตาราง: ' + err.message);
+            }
+        }
+
+        function showCustomConfirm({
+            title = 'ยืนยันการลบข้อมูล?',
+            message = 'คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลนี้ออกจากระบบ?',
+            confirmText = 'ยืนยันลบ',
+            cancelText = 'ยกเลิก',
+            iconClass = 'fas fa-trash-alt',
+            onConfirm
+        }) {
+            const modal = document.getElementById('custom-confirm-modal');
+            const card = document.getElementById('custom-confirm-card');
+            const titleEl = document.getElementById('custom-confirm-title');
+            const msgEl = document.getElementById('custom-confirm-message');
+            const okBtn = document.getElementById('custom-confirm-ok-btn');
+            const cancelBtn = document.getElementById('custom-confirm-cancel-btn');
+            const iconBox = document.getElementById('custom-confirm-icon-box');
+
+            if (!modal || !card) {
+                if (confirm(message)) {
+                    if (typeof onConfirm === 'function') onConfirm();
+                }
+                return;
+            }
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+            okBtn.innerText = confirmText;
+            cancelBtn.innerText = cancelText;
+            if (iconBox) iconBox.innerHTML = `<i class="${iconClass} text-2xl animate-pulse"></i>`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            requestAnimationFrame(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            });
+
+            function closeModal() {
+                card.classList.remove('scale-100', 'opacity-100');
+                card.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 180);
+                document.removeEventListener('keydown', handleKey);
+            }
+
+            function handleKey(e) {
+                if (e.key === 'Escape') closeModal();
+            }
+
+            document.addEventListener('keydown', handleKey);
+            cancelBtn.onclick = closeModal;
+            modal.onclick = (e) => {
+                if (e.target === modal) closeModal();
+            };
+
+            okBtn.onclick = () => {
+                closeModal();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+        }
+
+        function deleteStaffRow(btn) {
+            const tr = btn.closest('tr');
+            if (!tr) return;
+            const posCell = tr.querySelector('td:nth-child(2)');
+            const posNo = posCell ? posCell.innerText.trim().replace(/ใบประกอบฯ.*$/, '').trim() : '';
+            const msg = posNo ? `ยืนยันการลบข้อมูลตำแหน่งเลขที่ "${posNo}" ออกจากระบบ?` : 'ยืนยันการลบข้อมูลตำแหน่งนี้ออกจากระบบ?';
+
+            showCustomConfirm({
+                title: 'ยืนยันการลบข้อมูล?',
+                message: msg,
+                confirmText: 'ยืนยันลบ',
+                onConfirm: () => {
+                    tr.remove();
+                    updateStaffRowNumbers();
+                    saveStaffToStorage();
+                    if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
+                }
+            });
+        }
+
+        
+        function clearAllStaffData() {
+            const tbody = document.getElementById('staff-moph-table-body');
+            const rows = tbody ? tbody.querySelectorAll('tr:not(#staff-empty-filter-row)') : [];
+            const rowCount = Array.from(rows).filter(r => !r.innerText.includes('ยังไม่มีข้อมูล') && !r.innerText.includes('กำลังโหลด')).length;
+            
+            showCustomConfirm({
+                title: 'ยืนยันล้างข้อมูลทั้งหมด?',
+                message: `คุณต้องการลบข้อมูลตำแหน่งทั้งหมด (${rowCount} รายการ) ออกจากระบบหรือไม่? ข้อมูลจะถูกลบทั้งหมดและไม่สามารถกู้คืนได้`,
+                confirmText: 'ล้างข้อมูลทั้งหมด',
+                iconClass: 'fas fa-trash-alt',
+                onConfirm: () => {
+                    const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
+                    allTypes.forEach(t => {
+                        localStorage.removeItem('staff_data_' + t);
+                    });
+                    if (tbody) {
+                        tbody.innerHTML = '<tr><td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
+                    }
+                    if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
+                    if (typeof filterStaffTableByType === 'function') filterStaffTableByType('ALL');
+                }
+            });
+        }
+
+        function deleteVacantRow(btn) {
+            const tr = btn.closest('tr');
+            if (!tr) return;
+            const posCell = tr.querySelector('td:nth-child(5)');
+            const posNo = posCell ? posCell.innerText.trim() : '';
+            const msg = posNo ? `ยืนยันการลบข้อมูลตำแหน่งว่างเลขที่ "${posNo}" ออกจากระบบ?` : 'ยืนยันการลบข้อมูลตำแหน่งว่างนี้ออกจากระบบ?';
+
+            showCustomConfirm({
+                title: 'ยืนยันการลบตำแหน่งว่าง?',
+                message: msg,
+                confirmText: 'ยืนยันลบ',
+                onConfirm: () => {
+                    tr.remove();
+                    saveToLocalStorage();
+                    if (typeof updateAllVacantDaysInTable === 'function') updateAllVacantDaysInTable();
+                    if (typeof renderVacantDashboard === 'function') renderVacantDashboard();
+                }
+            });
         }
 
         function openStaffModal() {
@@ -2321,11 +2639,32 @@
             inputs.forEach(el => {
                 if(el.tagName === 'SELECT') {
                     if (el.id === 'sm_pers_title') el.value = 'นาย';
-                    else el.value = '';
+                    else if (el.id === 'sm_pos_status') el.value = 'มีคนครอง';
+                    else if (el.id === 'sm_staff_type') {
+                        const activeFilter = window.currentStaffFilter;
+                        if (activeFilter && activeFilter !== 'ALL') {
+                            el.value = activeFilter;
+                        } else {
+                            el.value = 'พนักงานกระทรวงสาธารณสุข';
+                        }
+                    } else {
+                        el.value = '';
+                    }
                 } else {
                     el.value = '';
                 }
             });
+
+            // Update modal title
+            const modalTitle = document.querySelector('#staffModal h3.text-xl');
+            const activeFilter = window.currentStaffFilter;
+            if (modalTitle) {
+                if (activeFilter && activeFilter !== 'ALL') {
+                    modalTitle.innerHTML = '<i class="fas fa-user-plus text-moph mr-2"></i>บันทึกข้อมูล' + activeFilter;
+                } else {
+                    modalTitle.innerHTML = '<i class="fas fa-users-cog text-moph mr-2"></i>บันทึกข้อมูลตำแหน่ง';
+                }
+            }
             
             toggleStaffModal();
         }
@@ -2401,7 +2740,7 @@
 
             const trHtml = `
                 <td class="text-center sm-row-num"></td>
-                <td class="text-center font-semibold text-moph">${pos_no || "-"}</td>
+                <td class="text-center font-semibold text-moph">${pos_no || "-"}${getLicenseExpiryAlert(lic_expire)}</td>
                 <td class="text-center">${posStatusHtml}</td>
                 <td class="text-center">${agency_district || "-"}</td>
                 <td class="text-center">${agency_prefix || "-"}</td>
@@ -2414,7 +2753,7 @@
                 <td class="text-center">${pos_name || "-"}</td>
                 <td class="text-center">${pos_type || "-"}</td>
                 <td class="text-center">${pos_level || "-"}</td>
-                <td class="text-center font-semibold text-gray-700">${staff_type || "-"}</td>
+                <td class="text-center font-semibold">${typeof getStaffTypeBadge === 'function' ? getStaffTypeBadge(staff_type) : staff_type}</td>
                 <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (pers_title || "-")}</td>
                 <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (pers_fname || "-")}</td>
                 <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (pers_lname || "-")}</td>
@@ -2434,7 +2773,7 @@
                 <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (lic_org || "-")}</td>
                 <td class="text-center sticky right-0 bg-white shadow-sm border-l border-gray-200">
                     <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
-                    <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveStaffToStorage();"><i class="fas fa-trash"></i></button>
+                    <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteStaffRow(this)"><i class="fas fa-trash"></i></button>
                 </td>
             `;
 
@@ -2443,15 +2782,16 @@
                 tr = editingStaffRow;
                 tr.innerHTML = trHtml;
             } else {
-                if (tbody.innerHTML.includes("กำลังโหลดข้อมูล...")) {
+                if (tbody.innerHTML.includes("กำลังโหลดข้อมูล...") || tbody.innerHTML.includes("ยังไม่มีข้อมูล")) {
                     tbody.innerHTML = "";
                 }
                 tr = document.createElement("tr");
-                tr.className = "hover:bg-gray-50 transition";
+                tr.className = isUnoccupiedChoice ? "hover:bg-amber-50/40 bg-amber-50/15 transition" : "hover:bg-gray-50 transition";
                 tr.innerHTML = trHtml;
                 tbody.appendChild(tr);
             }
             
+            tr.setAttribute("data-staff-type", staff_type);
             tr.setAttribute("data-pers-startdate", pers_startdate);
             tr.setAttribute("data-pers-graddate", pers_graddate);
             tr.setAttribute("data-lic-issue", lic_issue);
@@ -2459,14 +2799,18 @@
             
             updateStaffRowNumbers();
             saveStaffToStorage();
+            if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
+            if (typeof filterStaffTableByType === 'function') filterStaffTableByType(window.currentStaffFilter || 'ALL');
             toggleStaffModal();
         }
         
         function updateStaffRowNumbers() {
             const tbody = document.getElementById('staff-moph-table-body');
+            if (!tbody) return;
             const rows = tbody.querySelectorAll('tr');
             let count = 1;
             rows.forEach(row => {
+                if (row.id === 'staff-empty-filter-row' || row.style.display === 'none') return;
                 const td = row.querySelector('.sm-row-num');
                 if (td) td.innerText = count++;
             });
@@ -2498,7 +2842,21 @@
             setVal("sm_pos_name", tds[11].innerText.trim());
             setVal("sm_pos_type", tds[12].innerText.trim());
             setVal("sm_pos_level", tds[13].innerText.trim());
-            setVal("sm_staff_type", tds[14].innerText.trim());
+
+            // Set staff type dropdown
+            const rawStaffType = tr.getAttribute("data-staff-type") || tds[14].innerText.trim();
+            const staffTypeSelect = document.getElementById("sm_staff_type");
+            if (staffTypeSelect) {
+                let matched = false;
+                for (let opt of staffTypeSelect.options) {
+                    if (opt.value === rawStaffType || rawStaffType.includes(opt.value) || opt.value.includes(rawStaffType)) {
+                        staffTypeSelect.value = opt.value;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) staffTypeSelect.value = rawStaffType;
+            }
             
             setVal("sm_pers_title", tds[15].innerText.trim());
             setVal("sm_pers_fname", tds[16].innerText.trim());
@@ -2526,465 +2884,106 @@
             setDateVal("sm_lic_issue", tr.getAttribute("data-lic-issue") || tds[29].innerText.trim());
             setDateVal("sm_lic_expire", tr.getAttribute("data-lic-expire") || tds[30].innerText.trim());
             setVal("sm_lic_org", tds[31].innerText.trim());
+
+            const modalTitle = document.querySelector('#staffModal h3.text-xl');
+            if (modalTitle) {
+                modalTitle.innerHTML = '<i class="fas fa-edit text-moph mr-2"></i>แก้ไขข้อมูลตำแหน่ง (' + (rawStaffType || '') + ')';
+            }
             
             toggleStaffModal();
         }
         
         function saveStaffToStorage() {
             const tbody = document.getElementById('staff-moph-table-body');
-            const type = window.currentStaffType || 'พนักงานกระทรวงสาธารณสุข';
-            if (tbody) {
-                localStorage.setItem('staff_data_' + type, tbody.innerHTML);
+            if (!tbody) return;
+            const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
+            
+            allTypes.forEach(t => {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => {
+                    if (r.id === 'staff-empty-filter-row') return false;
+                    const st = r.getAttribute('data-staff-type') || (r.children[14] ? r.children[14].innerText.trim() : '');
+                    if (t === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา') {
+                        return st === t || st.includes('รายวัน') || st.includes('จ้างเหมา');
+                    }
+                    return st === t;
+                });
+                
+                if (rows.length > 0) {
+                    const cloneContainer = document.createElement('tbody');
+                    rows.forEach(r => {
+                        const cl = r.cloneNode(true);
+                        cl.style.display = '';
+                        cloneContainer.appendChild(cl);
+                    });
+                    localStorage.setItem('staff_data_' + t, cloneContainer.innerHTML);
+                } else {
+                    if (localStorage.getItem('staff_data_' + t)) {
+                        localStorage.setItem('staff_data_' + t, '');
+                    }
+                }
+            });
+            if (typeof updateStaffFilterCounts === 'function') {
+                updateStaffFilterCounts();
             }
         }
         
         const defaultStaffData = {
-            'พนักงานกระทรวงสาธารณสุข': [
-                {
-                    pos_no: "11",
-                    pos_status: "มีคนครอง",
-                    agency_district: "เมืองศรีสะเกษ",
-                    agency_prefix: "สสจ",
-                    agency_name: "สสจ",
-                    agency_group: "บค",
-                    agency_internal: "A",
-                    actual_district: "อุทุมพรพิสัย",
-                    actual_prefix: "สสอ.",
-                    actual_name: "อุทุมพรพิสัย",
-                    pos_name: "กข",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "1",
-                    staff_type: "พนักงานกระทรวงสาธารณสุข",
-                    pers_title: "นาย",
-                    pers_fname: "ฟฟฟ",
-                    pers_lname: "",
-                    pers_idcard: "",
-                    duty_status: "",
-                    pers_startdate: "2026-10-31",
-                    pers_degree: "",
-                    major: "",
-                    specialist_cert: "",
-                    institution: "",
-                    pers_graddate: "",
-                    pers_gpa: "",
-                    lic_no: "",
-                    lic_name: "",
-                    lic_issue: "",
-                    lic_expire: "",
-                    lic_org: ""
-                },
-                {
-                    pos_no: "123",
-                    pos_status: "ไม่มีคนครอง",
-                    agency_district: "เมืองศรีสะเกษ",
-                    agency_prefix: "สสจ",
-                    agency_name: "สสจ",
-                    agency_group: "บค",
-                    agency_internal: "A",
-                    actual_district: "อุทุมพรพิสัย",
-                    actual_prefix: "สสอ.",
-                    actual_name: "อุทุมพรพิสัย",
-                    pos_name: "ก",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "1",
-                    staff_type: "พนักงานกระทรวงสาธารณสุข",
-                    pers_title: "",
-                    pers_fname: "",
-                    pers_lname: "",
-                    pers_idcard: "",
-                    duty_status: "",
-                    pers_startdate: "",
-                    pers_degree: "",
-                    major: "",
-                    specialist_cert: "",
-                    institution: "",
-                    pers_graddate: "",
-                    pers_gpa: "",
-                    lic_no: "",
-                    lic_name: "",
-                    lic_issue: "",
-                    lic_expire: "",
-                    lic_org: ""
-                },
-                {
-                    pos_no: "12345",
-                    pos_status: "ไม่มีคนครอง",
-                    agency_district: "น้ำเกลี้ยง",
-                    agency_prefix: "รพช.",
-                    agency_name: "น้ำเกลี้ยง",
-                    agency_group: "ช",
-                    agency_internal: "ช",
-                    actual_district: "โนนคูณ",
-                    actual_prefix: "สสอ.",
-                    actual_name: "โนนคูณ",
-                    pos_name: "พยาบาลวิชาชีพ",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "1",
-                    staff_type: "พนักงานกระทรวงสาธารณสุข",
-                    pers_title: "",
-                    pers_fname: "",
-                    pers_lname: "",
-                    pers_idcard: "",
-                    duty_status: "",
-                    pers_startdate: "",
-                    pers_degree: "",
-                    major: "",
-                    specialist_cert: "",
-                    institution: "",
-                    pers_graddate: "",
-                    pers_gpa: "",
-                    lic_no: "",
-                    lic_name: "",
-                    lic_issue: "",
-                    lic_expire: "",
-                    lic_org: ""
-                },
-                {
-                    pos_no: "44101",
-                    pos_status: "มีคนครอง",
-                    agency_district: "เมืองศรีสะเกษ",
-                    agency_prefix: "สสจ.",
-                    agency_name: "สสจ.ศรีสะเกษ",
-                    agency_group: "บค",
-                    agency_internal: "กลุ่มงานบริหารทรัพยากรบุคคล",
-                    actual_district: "เมืองศรีสะเกษ",
-                    actual_prefix: "สสจ.",
-                    actual_name: "สสจ.ศรีสะเกษ",
-                    pos_name: "พยาบาลวิชาชีพ",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "ชำนาญการ",
-                    staff_type: "พนักงานกระทรวงสาธารณสุข",
-                    pers_title: "นางสาว",
-                    pers_fname: "ศิริพร",
-                    pers_lname: "บุญช่วย",
-                    pers_idcard: "3330100458123",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2020-05-01",
-                    pers_degree: "ปริญญาตรี",
-                    major: "พยาบาลศาสตรบัณฑิต",
-                    specialist_cert: "-",
-                    institution: "วิทยาลัยพยาบาลบรมราชชนนี สรรพสิทธิประสงค์",
-                    pers_graddate: "2020-03-15",
-                    pers_gpa: "3.55",
-                    lic_no: "ว.54892",
-                    lic_name: "ใบอนุญาตประกอบวิชาชีพการพยาบาลและการผดุงครรภ์ชั้นหนึ่ง",
-                    lic_issue: "2021-10-30",
-                    lic_expire: "2026-10-30",
-                    lic_org: "สภาการพยาบาล"
-                },
-                {
-                    pos_no: "44102",
-                    pos_status: "มีคนครอง",
-                    agency_district: "ราษีไศล",
-                    agency_prefix: "รพช.",
-                    agency_name: "รพช.ราษีไศล",
-                    agency_group: "การพยาบาล",
-                    agency_internal: "กลุ่มงานการพยาบาล",
-                    actual_district: "ราษีไศล",
-                    actual_prefix: "รพช.",
-                    actual_name: "รพช.ราษีไศล",
-                    pos_name: "พยาบาลวิชาชีพ",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "ปฏิบัติการ",
-                    staff_type: "พนักงานกระทรวงสาธารณสุข",
-                    pers_title: "นางสาว",
-                    pers_fname: "กัลยา",
-                    pers_lname: "สุขเจริญ",
-                    pers_idcard: "3330100789124",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2021-08-01",
-                    pers_degree: "ปริญญาตรี",
-                    major: "พยาบาลศาสตร์",
-                    specialist_cert: "-",
-                    institution: "มหาวิทยาลัยอุบลราชธานี",
-                    pers_graddate: "2021-04-20",
-                    pers_gpa: "3.42",
-                    lic_no: "ว.61204",
-                    lic_name: "ใบอนุญาตประกอบวิชาชีพการพยาบาล",
-                    lic_issue: "2021-10-28",
-                    lic_expire: "2026-10-28",
-                    lic_org: "สภาการพยาบาล"
-                },
-                {
-                    pos_no: "44103",
-                    pos_status: "มีคนครอง",
-                    agency_district: "เมืองศรีสะเกษ",
-                    agency_prefix: "รพท.",
-                    agency_name: "รพท.ศรีสะเกษ",
-                    agency_group: "พยาธิวิทยา",
-                    agency_internal: "กลุ่มงานเทคนิคการแพทย์",
-                    actual_district: "เมืองศรีสะเกษ",
-                    actual_prefix: "รพท.",
-                    actual_name: "รพท.ศรีสะเกษ",
-                    pos_name: "นักเทคนิคการแพทย์",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "ปฏิบัติการ",
-                    staff_type: "พนักงานกระทรวงสาธารณสุข",
-                    pers_title: "นาย",
-                    pers_fname: "ภานุเดช",
-                    pers_lname: "สิทธิชัย",
-                    pers_idcard: "3330100994112",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2021-11-15",
-                    pers_degree: "ปริญญาตรี",
-                    major: "เทคนิคการแพทย์",
-                    specialist_cert: "-",
-                    institution: "มหาวิทยาลัยขอนแก่น",
-                    pers_graddate: "2021-05-10",
-                    pers_gpa: "3.60",
-                    lic_no: "ทน.12034",
-                    lic_name: "ใบอนุญาตประกอบวิชาชีพเทคนิคการแพทย์",
-                    lic_issue: "2021-11-15",
-                    lic_expire: "2026-11-15",
-                    lic_org: "สภาเทคนิคการแพทย์"
-                },
-                {
-                    pos_no: "44104",
-                    pos_status: "มีคนครอง",
-                    agency_district: "ขุขันธ์",
-                    agency_prefix: "สสอ.",
-                    agency_name: "สสอ.ขุขันธ์",
-                    agency_group: "บริการ",
-                    agency_internal: "รพ.สต.บ้านตาอุด",
-                    actual_district: "ขุขันธ์",
-                    actual_prefix: "สสอ.",
-                    actual_name: "สสอ.ขุขันธ์",
-                    pos_name: "พยาบาลวิชาชีพ",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "ชำนาญการ",
-                    staff_type: "พนักงานกระทรวงสาธารณสุข",
-                    pers_title: "นาง",
-                    pers_fname: "มณีรัตน์",
-                    pers_lname: "วงศ์สุวรรณ",
-                    pers_idcard: "3330100654321",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2019-11-25",
-                    pers_degree: "ปริญญาตรี",
-                    major: "พยาบาลศาสตร์",
-                    specialist_cert: "-",
-                    institution: "วิทยาลัยพยาบาลบรมราชชนนี นครราชสีมา",
-                    pers_graddate: "2019-04-10",
-                    pers_gpa: "3.35",
-                    lic_no: "ว.49120",
-                    lic_name: "ใบอนุญาตประกอบวิชาชีพการพยาบาล",
-                    lic_issue: "2021-11-25",
-                    lic_expire: "2026-11-25",
-                    lic_org: "สภาการพยาบาล"
-                }
-            ],
-            'พนักงานราชการ': [
-                {
-                    pos_no: "V999",
-                    pos_status: "ไม่มีคนครอง",
-                    agency_district: "กันทรลักษ์",
-                    agency_prefix: "รพ.สต.",
-                    agency_name: "รพ.สต.น้ำอ้อม",
-                    agency_group: "",
-                    agency_internal: "",
-                    actual_district: "",
-                    actual_prefix: "",
-                    actual_name: "",
-                    pos_name: "นักจัดการงานทั่วไป",
-                    pos_type: "",
-                    pos_level: "",
-                    staff_type: "พนักงานราชการ",
-                    pers_title: "",
-                    pers_fname: "",
-                    pers_lname: "",
-                    pers_idcard: "",
-                    duty_status: "",
-                    pers_startdate: "",
-                    pers_degree: "",
-                    major: "",
-                    specialist_cert: "",
-                    institution: "",
-                    pers_graddate: "",
-                    pers_gpa: "",
-                    lic_no: "",
-                    lic_name: "",
-                    lic_issue: "",
-                    lic_expire: "",
-                    lic_org: ""
-                },
-                {
-                    pos_no: "V1001",
-                    pos_status: "มีคนครอง",
-                    agency_district: "กันทรลักษ์",
-                    agency_prefix: "รพ.สต.",
-                    agency_name: "รพ.สต.น้ำอ้อม",
-                    agency_group: "บริการทางการแพทย์",
-                    agency_internal: "งานบริการปฐมภูมิ",
-                    actual_district: "กันทรลักษ์",
-                    actual_prefix: "รพ.สต.",
-                    actual_name: "รพ.สต.น้ำอ้อม",
-                    pos_name: "นักวิชาการสาธารณสุข",
-                    pos_type: "วิชาการ",
-                    pos_level: "ปฏิบัติการ",
-                    staff_type: "พนักงานราชการ",
-                    pers_title: "นาย",
-                    pers_fname: "เกียรติศักดิ์",
-                    pers_lname: "มีชัย",
-                    pers_idcard: "3330100112233",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2022-10-31",
-                    pers_degree: "ปริญญาตรี",
-                    major: "สาธารณสุขศาสตรบัณฑิต",
-                    specialist_cert: "-",
-                    institution: "มหาวิทยาลัยมหาสารคาม",
-                    pers_graddate: "2022-04-15",
-                    pers_gpa: "3.28",
-                    lic_no: "สส.8812",
-                    lic_name: "ใบอนุญาตประกอบวิชาชีพการสาธารณสุขชุมชน",
-                    lic_issue: "2022-10-31",
-                    lic_expire: "2026-10-31",
-                    lic_org: "สภาการสาธารณสุขชุมชน"
-                },
-                {
-                    pos_no: "V1002",
-                    pos_status: "มีคนครอง",
-                    agency_district: "เมืองศรีสะเกษ",
-                    agency_prefix: "สสจ.",
-                    agency_name: "สสจ.ศรีสะเกษ",
-                    agency_group: "ยุทธศาสตร์",
-                    agency_internal: "กลุ่มงานพัฒนายุทธศาสตร์สาธารณสุข",
-                    actual_district: "เมืองศรีสะเกษ",
-                    actual_prefix: "สสจ.",
-                    actual_name: "สสจ.ศรีสะเกษ",
-                    pos_name: "นักวิชาการคอมพิวเตอร์",
-                    pos_type: "ทั่วไป",
-                    pos_level: "ปฏิบัติงาน",
-                    staff_type: "พนักงานราชการ",
-                    pers_title: "นางสาว",
-                    pers_fname: "ปิยะดา",
-                    pers_lname: "สุวรรณ",
-                    pers_idcard: "3330100445566",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2023-01-15",
-                    pers_degree: "ปริญญาตรี",
-                    major: "วิทยาการคอมพิวเตอร์",
-                    specialist_cert: "-",
-                    institution: "มหาวิทยาลัยราชภัฏศรีสะเกษ",
-                    pers_graddate: "2022-11-20",
-                    pers_gpa: "3.40",
-                    lic_no: "-",
-                    lic_name: "-",
-                    lic_issue: "-",
-                    lic_expire: "-",
-                    lic_org: "-"
-                }
-            ],
-            'ลูกจ้างชั่วคราว (รายเดือน)': [
-                {
-                    pos_no: "T5001",
-                    pos_status: "มีคนครอง",
-                    agency_district: "ราษีไศล",
-                    agency_prefix: "รพช.",
-                    agency_name: "รพช.ราษีไศล",
-                    agency_group: "เภสัชกรรม",
-                    agency_internal: "กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค",
-                    actual_district: "ราษีไศล",
-                    actual_prefix: "รพช.",
-                    actual_name: "รพช.ราษีไศล",
-                    pos_name: "เภสัชกร",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "ปฏิบัติการ",
-                    staff_type: "ลูกจ้างชั่วคราว (รายเดือน)",
-                    pers_title: "นาย",
-                    pers_fname: "วิชัย",
-                    pers_lname: "มั่นคง",
-                    pers_idcard: "3330100889900",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2021-11-18",
-                    pers_degree: "ปริญญาตรี",
-                    major: "เภสัชศาสตรบัณฑิต",
-                    specialist_cert: "-",
-                    institution: "มหาวิทยาลัยอุบลราชธานี",
-                    pers_graddate: "2021-04-30",
-                    pers_gpa: "3.65",
-                    lic_no: "ภ.33419",
-                    lic_name: "ใบอนุญาตประกอบวิชาชีพเภสัชกรรม",
-                    lic_issue: "2021-11-18",
-                    lic_expire: "2026-11-18",
-                    lic_org: "สภาเภสัชกรรม"
-                },
-                {
-                    pos_no: "T5002",
-                    pos_status: "มีคนครอง",
-                    agency_district: "เมืองศรีสะเกษ",
-                    agency_prefix: "รพท.",
-                    agency_name: "รพท.ศรีสะเกษ",
-                    agency_group: "เวชกรรมฟื้นฟู",
-                    agency_internal: "กลุ่มงานกายภาพบำบัด",
-                    actual_district: "เมืองศรีสะเกษ",
-                    actual_prefix: "รพท.",
-                    actual_name: "รพท.ศรีสะเกษ",
-                    pos_name: "นักกายภาพบำบัด",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "ปฏิบัติการ",
-                    staff_type: "ลูกจ้างชั่วคราว (รายเดือน)",
-                    pers_title: "นางสาว",
-                    pers_fname: "อรทัย",
-                    pers_lname: "จิตงาม",
-                    pers_idcard: "3330100778899",
-                    duty_status: "ปฏิบัติหน้าที่",
-                    pers_startdate: "2021-11-28",
-                    pers_degree: "ปริญญาตรี",
-                    major: "กายภาพบำบัด",
-                    specialist_cert: "-",
-                    institution: "มหาวิทยาลัยขอนแก่น",
-                    pers_graddate: "2021-05-15",
-                    pers_gpa: "3.50",
-                    lic_no: "กภ.7812",
-                    lic_name: "ใบอนุญาตประกอบวิชาชีพกายภาพบำบัด",
-                    lic_issue: "2021-11-28",
-                    lic_expire: "2026-11-28",
-                    lic_org: "สภากายภาพบำบัด"
-                },
-                {
-                    pos_no: "T5003",
-                    pos_status: "ไม่มีคนครอง",
-                    agency_district: "น้ำเกลี้ยง",
-                    agency_prefix: "รพช.",
-                    agency_name: "รพช.น้ำเกลี้ยง",
-                    agency_group: "การพยาบาล",
-                    agency_internal: "กลุ่มงานการพยาบาล",
-                    actual_district: "น้ำเกลี้ยง",
-                    actual_prefix: "รพช.",
-                    actual_name: "รพช.น้ำเกลี้ยง",
-                    pos_name: "พยาบาลวิชาชีพ",
-                    pos_type: "วิชาชีพ",
-                    pos_level: "ปฏิบัติการ",
-                    staff_type: "ลูกจ้างชั่วคราว (รายเดือน)",
-                    pers_title: "",
-                    pers_fname: "",
-                    pers_lname: "",
-                    pers_idcard: "",
-                    duty_status: "",
-                    pers_startdate: "",
-                    pers_degree: "",
-                    major: "",
-                    specialist_cert: "",
-                    institution: "",
-                    pers_graddate: "",
-                    pers_gpa: "",
-                    lic_no: "",
-                    lic_name: "",
-                    lic_issue: "",
-                    lic_expire: "",
-                    lic_org: ""
-                }
-            ]
+            'พนักงานกระทรวงสาธารณสุข': [],
+            'พนักงานราชการ': [],
+            'ลูกจ้างประจำ': [],
+            'ลูกจ้างชั่วคราว (รายเดือน)': [],
+            'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา': []
         };
 
-        function renderStaffRowHtml(item) {
+        function getStaffTypeBadge(type) {
+            if (!type || type === '-') return '-';
+            if (type.includes('ราชการ')) {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-yellow-100 text-yellow-800 border border-yellow-300 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-yellow-500 mr-1.5"></span>${type}</span>`;
+            }
+            if (type.includes('ประจำ')) {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-300 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 mr-1.5"></span>${type}</span>`;
+            }
+            if (type.includes('กระทรวง')) {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>${type}</span>`;
+            }
+            if (type.includes('รายเดือน')) {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-300 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-sky-500 mr-1.5"></span>${type}</span>`;
+            }
+            if (type.includes('รายวัน') || type.includes('จ้างเหมา')) {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-pink-100 text-pink-800 border border-pink-300 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-pink-500 mr-1.5"></span>${type}</span>`;
+            }
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-300">${type}</span>`;
+        }
+
+                function getLicenseExpiryAlert(licExpireStr) {
+            if (!licExpireStr || licExpireStr === '-' || licExpireStr === '') return '';
+            const parsed = (typeof parseDashDate === 'function') ? parseDashDate(licExpireStr) : null;
+            if (!parsed || !parsed.fullDate) return '';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const expireDate = new Date(parsed.fullDate);
+            expireDate.setHours(0, 0, 0, 0);
+            const diffDays = Math.ceil((expireDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) {
+                return `<span title="ใบประกอบฯ หมดอายุแล้ว (${typeof formatDateToThai === 'function' ? formatDateToThai(licExpireStr) : licExpireStr})" class="ml-1.5 inline-flex items-center text-rose-500 hover:text-rose-700 cursor-help animate-pulse"><i class="fas fa-exclamation-triangle text-xs"></i></span>`;
+            } else if (diffDays <= 90) {
+                return `<span title="ใบประกอบฯ จะหมดอายุในอีก ${diffDays} วัน (${typeof formatDateToThai === 'function' ? formatDateToThai(licExpireStr) : licExpireStr})" class="ml-1.5 inline-flex items-center text-amber-500 hover:text-amber-600 cursor-help animate-bounce"><i class="fas fa-bell text-xs"></i></span>`;
+            }
+            return '';
+        }
+
+function renderStaffRowHtml(item) {
             const isUnoccupiedChoice = (item.pos_status || '').trim() === 'ไม่มีคนครอง';
             const posStatusHtml = isUnoccupiedChoice 
                 ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 border border-red-200 shadow-sm"><i class="fas fa-user-slash mr-1"></i>ไม่มีคนครอง</span>'
                 : '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 border border-green-200"><i class="fas fa-user-check mr-1"></i>มีคนครอง</span>';
 
+            const badgeHtml = getStaffTypeBadge(item.staff_type);
+
             return `
                 <td class="text-center sm-row-num"></td>
-                <td class="text-center font-semibold text-moph">${item.pos_no || "-"}</td>
+                <td class="text-center font-semibold text-moph">${item.pos_no || "-"}${getLicenseExpiryAlert(item.lic_expire)}</td>
                 <td class="text-center">${posStatusHtml}</td>
                 <td class="text-center">${item.agency_district || "-"}</td>
                 <td class="text-center">${item.agency_prefix || "-"}</td>
@@ -2997,7 +2996,7 @@
                 <td class="text-center">${item.pos_name || "-"}</td>
                 <td class="text-center">${item.pos_type || "-"}</td>
                 <td class="text-center">${item.pos_level || "-"}</td>
-                <td class="text-center font-semibold text-gray-700">${item.staff_type || "-"}</td>
+                <td class="text-center font-semibold">${badgeHtml}</td>
                 <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.pers_title || "-")}</td>
                 <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (item.pers_fname || "-")}</td>
                 <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (item.pers_lname || "-")}</td>
@@ -3017,23 +3016,164 @@
                 <td class="text-center text-gray-400">${item.lic_org || "-"}</td>
                 <td class="text-center sticky right-0 bg-white shadow-sm border-l border-gray-200">
                     <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
-                    <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove(); saveStaffToStorage();"><i class="fas fa-trash"></i></button>
+                    <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteStaffRow(this)"><i class="fas fa-trash"></i></button>
                 </td>
             `;
+        }
+
+        window.currentStaffFilter = 'ALL';
+
+        function filterStaffTableByType(type) {
+            window.currentStaffFilter = type || 'ALL';
+            const tbody = document.getElementById('staff-moph-table-body');
+            if (!tbody) return;
+
+            // Update dropdown value if changed externally
+            const selectEl = document.getElementById('staff-type-filter');
+            if (selectEl && selectEl.value !== window.currentStaffFilter) {
+                selectEl.value = window.currentStaffFilter;
+            }
+
+            // Update page & table titles
+            const titleEl = document.getElementById('page-title');
+            const tableTitle = document.querySelector('#tab-staff-moph h3.font-bold');
+            if (window.currentStaffFilter === 'ALL') {
+                if (titleEl) titleEl.innerText = 'ตำแหน่งทั้งหมด';
+                if (tableTitle) tableTitle.textContent = 'รายชื่อตำแหน่งทั้งหมด';
+            } else {
+                if (titleEl) titleEl.innerText = 'ตำแหน่งทั้งหมด - ' + window.currentStaffFilter;
+                if (tableTitle) tableTitle.textContent = 'รายชื่อ' + window.currentStaffFilter + 'ทั้งหมด';
+            }
+
+            // Filter rows
+            const searchTerm = (document.getElementById('staff-search-input')?.value || '').toLowerCase().trim();
+            const rows = tbody.querySelectorAll('tr');
+            let visibleCount = 0;
+
+            rows.forEach(r => {
+                if (r.children.length < 15 || r.id === 'staff-empty-filter-row') return;
+                const rType = r.getAttribute('data-staff-type') || (r.children[14] ? r.children[14].innerText.trim() : '');
+                
+                let typeMatch = (window.currentStaffFilter === 'ALL');
+                if (!typeMatch) {
+                    if (window.currentStaffFilter === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา') {
+                        typeMatch = (rType === window.currentStaffFilter || rType.includes('รายวัน') || rType.includes('จ้างเหมา'));
+                    } else {
+                        typeMatch = (rType === window.currentStaffFilter);
+                    }
+                }
+
+                let textMatch = true;
+                if (searchTerm) {
+                    textMatch = r.innerText.toLowerCase().includes(searchTerm);
+                }
+
+                if (typeMatch && textMatch) {
+                    r.style.display = '';
+                    visibleCount++;
+                } else {
+                    r.style.display = 'none';
+                }
+            });
+
+            // Update count badge
+            const badge = document.getElementById('staff-type-count-badge');
+            if (badge) {
+                if (window.currentStaffFilter === 'ALL') {
+                    badge.innerHTML = `<i class="fas fa-list-ul text-[10px]"></i> แสดงทั้งหมด (${visibleCount} รายการ)`;
+                    badge.className = 'px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1';
+                } else {
+                    badge.innerHTML = `<i class="fas fa-check-circle text-[10px]"></i> แสดง ${window.currentStaffFilter} (${visibleCount} รายการ)`;
+                    badge.className = 'px-2.5 py-1 text-xs font-medium rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1';
+                }
+            }
+
+            // If zero visible, show friendly message row
+            let emptyMsgRow = document.getElementById('staff-empty-filter-row');
+            if (visibleCount === 0 && rows.length > 0) {
+                if (!emptyMsgRow) {
+                    emptyMsgRow = document.createElement('tr');
+                    emptyMsgRow.id = 'staff-empty-filter-row';
+                    emptyMsgRow.innerHTML = `<td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-search text-3xl mb-2 text-gray-300 block"></i>ไม่พบข้อมูล${window.currentStaffFilter === 'ALL' ? '' : 'ประเภท ' + window.currentStaffFilter} ในระบบ</td>`;
+                    tbody.appendChild(emptyMsgRow);
+                } else {
+                    emptyMsgRow.style.display = '';
+                }
+            } else if (emptyMsgRow) {
+                emptyMsgRow.style.display = 'none';
+            }
+
+            updateStaffRowNumbers();
+        }
+
+        function updateStaffFilterCounts() {
+            const tbody = document.getElementById('staff-moph-table-body');
+            if (!tbody) return;
+            const rows = tbody.querySelectorAll('tr');
+            const counts = {
+                'ALL': 0,
+                'พนักงานราชการ': 0,
+                'ลูกจ้างประจำ': 0,
+                'พนักงานกระทรวงสาธารณสุข': 0,
+                'ลูกจ้างชั่วคราว (รายเดือน)': 0,
+                'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา': 0
+            };
+
+            rows.forEach(r => {
+                if (r.id === 'staff-empty-filter-row' || r.children.length < 15) return;
+                const rType = r.getAttribute('data-staff-type') || (r.children[14] ? r.children[14].innerText.trim() : '');
+                counts['ALL']++;
+                if (counts[rType] !== undefined) {
+                    counts[rType]++;
+                } else if (rType.includes('รายวัน') || rType.includes('จ้างเหมา')) {
+                    counts['ลูกจ้างชั่วคราวรายวัน/จ้างเหมา']++;
+                }
+            });
+
+            const sel = document.getElementById('staff-type-filter');
+            if (sel) {
+                for (let opt of sel.options) {
+                    const v = opt.value;
+                    if (v === 'ALL') {
+                        opt.textContent = `ทั้งหมด (แสดงทุกประเภทการจ้าง - ${counts.ALL} ตำแหน่ง)`;
+                    } else if (v === 'พนักงานราชการ') {
+                        opt.textContent = `🟡 พนักงานราชการ (${counts['พนักงานราชการ']} ตำแหน่ง)`;
+                    } else if (v === 'ลูกจ้างประจำ') {
+                        opt.textContent = `🟠 ลูกจ้างประจำ (${counts['ลูกจ้างประจำ']} ตำแหน่ง)`;
+                    } else if (v === 'พนักงานกระทรวงสาธารณสุข') {
+                        opt.textContent = `🟢 พนักงานกระทรวงสาธารณสุข (${counts['พนักงานกระทรวงสาธารณสุข']} ตำแหน่ง)`;
+                    } else if (v === 'ลูกจ้างชั่วคราว (รายเดือน)') {
+                        opt.textContent = `🔵 ลูกจ้างชั่วคราว (รายเดือน) (${counts['ลูกจ้างชั่วคราว (รายเดือน)']} ตำแหน่ง)`;
+                    } else if (v === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา') {
+                        opt.textContent = `🟣 ลูกจ้างรายวัน/จ้างเหมา (${counts['ลูกจ้างชั่วคราวรายวัน/จ้างเหมา']} ตำแหน่ง)`;
+                    }
+                }
+            }
+        }
+
+        function handleStaffSearch(val) {
+            filterStaffTableByType(window.currentStaffFilter || 'ALL');
         }
 
         function loadStaffFromStorage() {
             const tbody = document.getElementById('staff-moph-table-body');
             if (!tbody) return;
-            const type = window.currentStaffType || 'พนักงานกระทรวงสาธารณสุข';
+            tbody.innerHTML = '';
+            
+            const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
             const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
-            const savedData = localStorage.getItem('staff_data_' + type);
-            if (savedData && savedData.includes('text-center') && !savedData.includes('ยังไม่มีข้อมูล')) {
-                tbody.innerHTML = savedData;
-                // Reconcile savedData with vacantMap
-                if (Object.keys(vacantMap).length > 0) {
-                    let updated = false;
-                    tbody.querySelectorAll('tr').forEach(r => {
+            let totalRowsCount = 0;
+
+            allTypes.forEach(type => {
+                const savedData = localStorage.getItem('staff_data_' + type);
+                if (savedData && savedData.includes('text-center') && !savedData.includes('ยังไม่มีข้อมูล')) {
+                    const temp = document.createElement('tbody');
+                    temp.innerHTML = savedData;
+                    temp.querySelectorAll('tr').forEach(r => {
+                        if (!r.getAttribute('data-staff-type')) {
+                            r.setAttribute('data-staff-type', type);
+                        }
+                        // Reconcile savedData with vacantMap
                         const pCell = r.querySelector('td:nth-child(2)');
                         const posNo = pCell ? pCell.innerText.trim() : '';
                         if (posNo && vacantMap[posNo] !== undefined) {
@@ -3047,37 +3187,51 @@
                                         ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 border border-green-200"><i class="fas fa-user-check mr-1"></i>มีคนครอง</span>'
                                         : '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 border border-red-200 shadow-sm"><i class="fas fa-user-slash mr-1"></i>ไม่มีคนครอง</span>';
                                     r.className = isOcc ? 'hover:bg-gray-50 transition' : 'hover:bg-amber-50/40 bg-amber-50/15 transition';
-                                    updated = true;
                                 }
                             }
                         }
+                        // Pad missing cells if previously imported with fewer columns
+                        if (r.children.length > 1 && r.children.length < 33) {
+                            const lastCell = r.children[r.children.length - 1];
+                            const missing = 33 - r.children.length;
+                            for (let k = 0; k < missing; k++) {
+                                const newTd = document.createElement('td');
+                                newTd.className = 'text-center text-gray-400';
+                                newTd.innerText = '-';
+                                r.insertBefore(newTd, lastCell);
+                            }
+                        }
+                        tbody.appendChild(r);
+                        totalRowsCount++;
                     });
-                    if (updated) {
-                        localStorage.setItem('staff_data_' + type, tbody.innerHTML);
-                    }
+                } else if (defaultStaffData[type] && defaultStaffData[type].length > 0) {
+                    defaultStaffData[type].forEach(item => {
+                        const pNo = String(item.pos_no || '').trim();
+                        if (pNo && vacantMap[pNo] !== undefined) {
+                            item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
+                        }
+                        const tr = document.createElement('tr');
+                        tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
+                            ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
+                            : 'hover:bg-gray-50 transition';
+                        tr.innerHTML = renderStaffRowHtml(item);
+                        tr.setAttribute("data-staff-type", item.staff_type || type);
+                        tr.setAttribute("data-pers-startdate", item.pers_startdate || "");
+                        tr.setAttribute("data-pers-graddate", item.pers_graddate || "");
+                        tr.setAttribute("data-lic-issue", item.lic_issue || "");
+                        tr.setAttribute("data-lic-expire", item.lic_expire || "");
+                        tbody.appendChild(tr);
+                        totalRowsCount++;
+                    });
                 }
-            } else if (defaultStaffData[type] && defaultStaffData[type].length > 0) {
-                tbody.innerHTML = '';
-                defaultStaffData[type].forEach(item => {
-                    const pNo = String(item.pos_no || '').trim();
-                    if (pNo && vacantMap[pNo] !== undefined) {
-                        item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                    }
-                    const tr = document.createElement('tr');
-                    tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
-                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
-                        : 'hover:bg-gray-50 transition';
-                    tr.innerHTML = renderStaffRowHtml(item);
-                    tr.setAttribute("data-pers-startdate", item.pers_startdate || "");
-                    tr.setAttribute("data-pers-graddate", item.pers_graddate || "");
-                    tr.setAttribute("data-lic-issue", item.lic_issue || "");
-                    tr.setAttribute("data-lic-expire", item.lic_expire || "");
-                    tbody.appendChild(tr);
-                });
-            } else {
-                tbody.innerHTML = '<tr><td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูล ' + type + ' ในระบบ</td></tr>';
+            });
+
+            if (totalRowsCount === 0) {
+                tbody.innerHTML = '<tr><td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
             }
-            updateStaffRowNumbers();
+
+            updateStaffFilterCounts();
+            filterStaffTableByType(window.currentStaffFilter || 'ALL');
         }
         
         function formatDateToThai(dateStr) {
@@ -4786,7 +4940,7 @@
         }
 
         // === App Tabs (Sidebar Menus) ===
-        window.currentStaffType = 'พนักงานกระทรวงสาธารณสุข';
+        window.currentStaffType = 'ตำแหน่งทั้งหมด';
 
 function switchAppTab(tabId, element, staffType = null) {
     document.querySelectorAll('.app-tab-content').forEach(el => el.classList.remove('active'));
@@ -4796,34 +4950,30 @@ function switchAppTab(tabId, element, staffType = null) {
         el.classList.add('text-green-50');
     });
     
-    document.getElementById(tabId).classList.add('active');
+    const targetContent = document.getElementById(tabId);
+    if (targetContent) targetContent.classList.add('active');
     
-    element.classList.add('active', 'text-white');
-    element.classList.remove('text-green-50');
+    if (element) {
+        element.classList.add('active', 'text-white');
+        element.classList.remove('text-green-50');
+    }
 
     const titleMap = {
         'tab-dashboard': 'แดชบอร์ดรายงานการบริหารตำแหน่งว่าง',
         'tab-vacant': 'การบริหารตำแหน่งว่าง',
-        'tab-staff-moph': 'พนักงานกระทรวงสาธารณสุข',
+        'tab-staff-moph': 'ตำแหน่งทั้งหมด',
         'tab-movement': 'ความเคลื่อนไหวตำแหน่ง'
     };
     
-    if (staffType) {
-        window.currentStaffType = staffType;
-        document.getElementById('page-title').innerText = staffType;
+    if (tabId === 'tab-staff-moph') {
+        window.currentStaffType = 'ตำแหน่งทั้งหมด';
+        document.getElementById('page-title').innerText = 'ตำแหน่งทั้งหมด';
         
-        // Update table header title
-        const tableTitle = document.querySelector('#tab-staff-moph h3.font-bold');
-        if(tableTitle) tableTitle.textContent = 'รายชื่อ' + staffType + 'ทั้งหมด';
-        
-        // Update modal title & input
-        const modalTitle = document.querySelector('#staffModal h3.text-xl');
-        if(modalTitle) modalTitle.innerHTML = '<i class="fas fa-user-md text-moph mr-2"></i>บันทึกข้อมูล' + staffType;
-        const staffTypeInput = document.getElementById('sm_staff_type');
-        if(staffTypeInput) staffTypeInput.value = staffType;
-        
-        // Refresh data
+        // Refresh data & apply filter
         if (typeof loadStaffFromStorage === 'function') loadStaffFromStorage();
+        if (typeof filterStaffTableByType === 'function') {
+            filterStaffTableByType(staffType || window.currentStaffFilter || 'ALL');
+        }
     } else if(titleMap[tabId]) {
         document.getElementById('page-title').innerText = titleMap[tabId];
         if (tabId === 'tab-dashboard' && typeof renderVacantDashboard === 'function') {
@@ -5128,7 +5278,7 @@ function switchAppTab(tabId, element, staffType = null) {
                 <td class="text-center">-</td>
                 <td class="text-center">
                     <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" title="แก้ไขข้อมูลตำแหน่งว่าง" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
-                    <button class="text-red-500 hover:text-red-700" title="ลบข้อมูลตำแหน่งว่าง" onclick="this.closest('tr').remove(); saveToLocalStorage();"><i class="fas fa-trash"></i></button>
+                    <button class="text-red-500 hover:text-red-700" title="ลบข้อมูลตำแหน่งว่าง" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                 </td>
             `;
             tbody.prepend(tr);
@@ -5250,11 +5400,17 @@ function switchAppTab(tabId, element, staffType = null) {
         }
 
         function deleteMovement(index) {
-            if (!confirm("คุณแน่ใจว่าต้องการลบรายการความเคลื่อนไหวนี้ออกจากระบบ?")) return;
-            const list = getMovementData();
-            list.splice(index, 1);
-            setMovementData(list);
-            loadMovementHistory();
+            showCustomConfirm({
+                title: 'ยืนยันการลบรายการ?',
+                message: 'คุณแน่ใจว่าต้องการลบรายการความเคลื่อนไหวนี้ออกจากระบบหรือไม่?',
+                confirmText: 'ยืนยันลบ',
+                onConfirm: () => {
+                    const list = getMovementData();
+                    list.splice(index, 1);
+                    setMovementData(list);
+                    loadMovementHistory();
+                }
+            });
         }
 
         function filterMovementTable() {
@@ -5333,7 +5489,16 @@ function switchAppTab(tabId, element, staffType = null) {
                           <div><label class="block text-sm font-medium text-gray-700 mb-1">ตำแหน่งสายงาน</label><input type="text" id="sm_pos_name" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-moph"></div>
                           <div><label class="block text-sm font-medium text-gray-700 mb-1">ประเภทตำแหน่ง</label><input type="text" id="sm_pos_type" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-moph"></div>
                           <div><label class="block text-sm font-medium text-gray-700 mb-1">ระดับ</label><input type="text" id="sm_pos_level" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-moph"></div>
-                          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">ประเภทเจ้าหน้าที่</label><input type="text" id="sm_staff_type" value="พนักงานกระทรวงสาธารณสุข" readonly class="w-full border border-gray-300 bg-gray-100 rounded-md px-3 py-2 text-sm focus:outline-none"></div>
+                          <div class="md:col-span-2">
+                              <label class="block text-sm font-medium text-gray-700 mb-1">ประเภทเจ้าหน้าที่ <span class="text-red-500">*</span></label>
+                              <select id="sm_staff_type" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-moph focus:border-moph bg-white">
+                                  <option value="พนักงานราชการ">พนักงานราชการ (แถบสีเหลือง)</option>
+                                  <option value="ลูกจ้างประจำ">ลูกจ้างประจำ (แถบสีส้ม)</option>
+                                  <option value="พนักงานกระทรวงสาธารณสุข" selected>พนักงานกระทรวงสาธารณสุข (แถบสีเขียว)</option>
+                                  <option value="ลูกจ้างชั่วคราว (รายเดือน)">ลูกจ้างชั่วคราว (รายเดือน) (แถบสีฟ้า)</option>
+                                  <option value="ลูกจ้างชั่วคราวรายวัน/จ้างเหมา">ลูกจ้างชั่วคราวรายวัน/จ้างเหมา (แถบสีชมพู)</option>
+                              </select>
+                          </div>
                       </div>
 
                       <!-- Section 1.1: สังกัดหน่วยงานที่ปฏิบัติงานจริง -->
@@ -5843,6 +6008,105 @@ function switchAppTab(tabId, element, staffType = null) {
         ThaiDatePicker.init();
     });
     </script>
+
+
+    
+    <!-- ======================= IMPORT CONFIRMATION & PREVIEW MODAL ======================= -->
+    <div id="importConfirmModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-[100] p-4 transition-all">
+        <div id="importConfirmCard" class="bg-white rounded-2xl shadow-2xl max-w-xl w-full flex flex-col max-h-[90vh] overflow-hidden border border-gray-100 transform transition-all duration-200 scale-95 opacity-0">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-emerald-50/70">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-xs">
+                        <i class="fas fa-file-excel text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-800">ยืนยันการนำเข้าข้อมูล</h3>
+                        <p class="text-xs text-gray-500">กรุณาตรวจสอบข้อมูลก่อนนำเข้าสู่ระบบ</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeImportConfirmModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-white flex items-center justify-center transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 overflow-y-auto space-y-4">
+                <!-- Summary Card -->
+                <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200/80 text-xs">
+                    <div>
+                        <span class="text-gray-500 block mb-0.5">ชื่อไฟล์:</span>
+                        <span id="import-preview-filename" class="font-bold text-gray-800 truncate block">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500 block mb-0.5">จำนวนข้อมูลที่พบ:</span>
+                        <span id="import-preview-count" class="font-bold text-emerald-700 bg-emerald-100/70 px-2.5 py-0.5 rounded-md inline-block border border-emerald-300">0 รายการ</span>
+                    </div>
+                </div>
+
+                <!-- Preview Table (First 3-5 rows) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs font-bold text-gray-700 flex items-center gap-1.5">
+                            <i class="fas fa-table text-emerald-600"></i> ตัวอย่างข้อมูลที่จะนำเข้า (5 รายการแรก)
+                        </h4>
+                        <span class="text-[11px] text-gray-400">* ตรวจสอบความถูกต้องของคอลัมน์</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+                        <table class="w-full text-xs text-left whitespace-nowrap">
+                            <thead class="bg-gray-100 text-gray-700 font-semibold border-b">
+                                <tr>
+                                    <th class="py-2 px-2.5 text-center">#</th>
+                                    <th class="py-2 px-2.5">ตำแหน่งเลขที่</th>
+                                    <th class="py-2 px-2.5">สถานะ</th>
+                                    <th class="py-2 px-2.5">หน่วยงาน (จ.18)</th>
+                                    <th class="py-2 px-2.5">ตำแหน่งสายงาน</th>
+                                    <th class="py-2 px-2.5">ประเภทการจ้าง</th>
+                                </tr>
+                            </thead>
+                            <tbody id="import-preview-tbody" class="divide-y divide-gray-100">
+                                <!-- Dynamic Preview Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-amber-50 rounded-xl border border-amber-200/80 flex items-start gap-2.5 text-xs text-amber-800">
+                    <i class="fas fa-info-circle text-amber-500 mt-0.5 shrink-0"></i>
+                    <span>เมื่อกดยืนยัน ข้อมูลทั้งหมดจะถูกนำเข้าสู่ระบบและบันทึกอัตโนมัติ สามารถแก้ไขหรือลบภายหลังได้</span>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex items-center justify-end gap-3 px-6 py-3.5 border-t border-gray-100 bg-gray-50/50">
+                <button type="button" onclick="closeImportConfirmModal()" class="py-2 px-4 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200 transition">
+                    ยกเลิก
+                </button>
+                <button type="button" id="import-confirm-submit-btn" class="py-2.5 px-5 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition transform active:scale-95 flex items-center gap-1.5">
+                    <i class="fas fa-check"></i> ยืนยันการนำเข้าข้อมูล
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= CUSTOM CENTERED CONFIRMATION MODAL ======================= -->
+    <div id="custom-confirm-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-[100] p-4 transition-all">
+        <div id="custom-confirm-card" class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center transform transition-all duration-200 scale-95 opacity-0 border border-gray-100">
+            <div id="custom-confirm-icon-box" class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-red-50 shadow-inner">
+                <i class="fas fa-trash-alt text-2xl animate-pulse"></i>
+            </div>
+            <h3 id="custom-confirm-title" class="text-lg font-bold text-gray-800 mb-2">ยืนยันการลบข้อมูล?</h3>
+            <p id="custom-confirm-message" class="text-sm text-gray-500 mb-6 leading-relaxed">ยืนยันการลบข้อมูลตำแหน่งนี้ออกจากระบบ? การกระทำนี้ไม่สามารถย้อนกลับได้</p>
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" id="custom-confirm-cancel-btn" class="flex-1 py-2.5 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold rounded-xl transition">
+                    ยกเลิก
+                </button>
+                <button type="button" id="custom-confirm-ok-btn" class="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl shadow-md transition transform active:scale-95">
+                    ยืนยันลบ
+                </button>
+            </div>
+        </div>
+    </div>
 
 </body>
 </html>
