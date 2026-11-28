@@ -2417,86 +2417,96 @@
             reader.readAsArrayBuffer(file);
         }
 
-        function executeImportStaffRows(validRows) {
+        async function executeImportStaffRows(validRows) {
             try {
                 const tbody = document.getElementById('staff-moph-table-body');
-                if (tbody.innerHTML.includes('กำลังโหลดข้อมูล...') || tbody.innerHTML.includes('ยังไม่มีข้อมูล')) {
-                    tbody.innerHTML = '';
-                }
+                if (!tbody) return;
                 
-                let addedCount = 0;
-                validRows.forEach(row => {
-                    const safeGet = (index) => {
-                        if (row[index] === undefined || row[index] === null) return '-';
-                        return row[index].toString().trim() || '-';
-                    };
+                const safeGet = (row, index) => {
+                    if (row[index] === undefined || row[index] === null) return '-';
+                    return String(row[index]).trim() || '-';
+                };
 
-                    let rowStaffType = safeGet(14);
+                const staffList = validRows.map(row => {
+                    let rowStaffType = safeGet(row, 14);
                     if (!rowStaffType || rowStaffType === '-') {
                         rowStaffType = (window.currentStaffFilter && window.currentStaffFilter !== 'ALL') ? window.currentStaffFilter : 'พนักงานกระทรวงสาธารณสุข';
                     }
-
-                    const trHtml = `
-                        <td class="text-center sm-row-num"></td>
-                        <td class="text-center font-semibold text-moph">${safeGet(1)}${getLicenseExpiryAlert(safeGet(30))}</td>
-                        <td class="text-center">${safeGet(2)}</td>
-                        <td class="text-center">${safeGet(3)}</td>
-                        <td class="text-center">${safeGet(4)}</td>
-                        <td class="text-center">${safeGet(5)}</td>
-                        <td class="text-center">${safeGet(6)}</td>
-                        <td class="text-center">${safeGet(7)}</td>
-                        <td class="text-center">${safeGet(8)}</td>
-                        <td class="text-center">${safeGet(9)}</td>
-                        <td class="text-center">${safeGet(10)}</td>
-                        <td class="text-center">${safeGet(11)}</td>
-                        <td class="text-center">${safeGet(12)}</td>
-                        <td class="text-center">${safeGet(13)}</td>
-                        <td class="text-center font-semibold">${typeof getStaffTypeBadge === 'function' ? getStaffTypeBadge(rowStaffType) : rowStaffType}</td>
-                        <td class="text-center">${safeGet(15)}</td>
-                        <td class="text-center">${safeGet(16)}</td>
-                        <td class="text-center">${safeGet(17)}</td>
-                        <td class="text-center">${safeGet(18)}</td>
-                        <td class="text-center">${safeGet(19)}</td>
-                        <td class="text-center">${safeGet(20)}</td>
-                        <td class="text-center">${safeGet(21)}</td>
-                        <td class="text-center">${safeGet(22)}</td>
-                        <td class="text-center">${safeGet(23)}</td>
-                        <td class="text-center">${safeGet(24)}</td>
-                        <td class="text-center">${safeGet(25)}</td>
-                        <td class="text-center">${safeGet(26)}</td>
-                        <td class="text-center">${safeGet(27)}</td>
-                        <td class="text-center">${safeGet(28)}</td>
-                        <td class="text-center">${safeGet(29)}</td>
-                        <td class="text-center">${safeGet(30)}</td>
-                        <td class="text-center">${safeGet(31)}</td>
-                        <td class="text-center sticky right-0 bg-white shadow-sm border-l border-gray-200">
-                            <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
-                            <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteStaffRow(this)"><i class="fas fa-trash"></i></button>
-                        </td>
-                    `;
-                    
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-gray-50 transition';
-                    tr.setAttribute('data-staff-type', rowStaffType);
-                    tr.innerHTML = trHtml;
-                    tbody.appendChild(tr);
-                    addedCount++;
+                    return {
+                        pos_no: safeGet(row, 1),
+                        pos_status: safeGet(row, 2),
+                        agency_district: safeGet(row, 3),
+                        agency_prefix: safeGet(row, 4),
+                        agency_name: safeGet(row, 5),
+                        agency_group: safeGet(row, 6),
+                        agency_internal: safeGet(row, 7),
+                        actual_district: safeGet(row, 8),
+                        actual_prefix: safeGet(row, 9),
+                        actual_name: safeGet(row, 10),
+                        pos_name: safeGet(row, 11),
+                        pos_type: safeGet(row, 12),
+                        pos_level: safeGet(row, 13),
+                        staff_type: rowStaffType,
+                        pers_title: safeGet(row, 15),
+                        pers_fname: safeGet(row, 16),
+                        pers_lname: safeGet(row, 17),
+                        pers_idcard: safeGet(row, 18),
+                        duty_status: safeGet(row, 19),
+                        pers_startdate: safeGet(row, 20),
+                        pers_degree: safeGet(row, 21),
+                        major: safeGet(row, 22),
+                        specialist_cert: safeGet(row, 23),
+                        institution: safeGet(row, 24),
+                        pers_graddate: safeGet(row, 25),
+                        pers_gpa: safeGet(row, 26),
+                        lic_no: safeGet(row, 27),
+                        lic_name: safeGet(row, 28),
+                        lic_issue: safeGet(row, 29),
+                        lic_expire: safeGet(row, 30),
+                        lic_org: safeGet(row, 31)
+                    };
                 });
-                
+
+                // 1. Save directly to high-capacity IndexedDB
+                await StaffDB.saveStaff(staffList);
+
+                // 2. Clear old heavy localStorage to keep clean
+                const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
+                allTypes.forEach(t => {
+                    try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
+                });
+
+                // 3. Render all rows to table smoothly using DocumentFragment (blazing fast)
+                tbody.innerHTML = '';
+                const fragment = document.createDocumentFragment();
+                staffList.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
+                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
+                        : 'hover:bg-gray-50 transition';
+                    tr.setAttribute('data-staff-type', item.staff_type);
+                    tr.setAttribute('data-pers-startdate', item.pers_startdate || "");
+                    tr.setAttribute('data-pers-graddate', item.pers_graddate || "");
+                    tr.setAttribute('data-lic-issue', item.lic_issue || "");
+                    tr.setAttribute('data-lic-expire', item.lic_expire || "");
+                    tr.innerHTML = renderStaffRowHtml(item);
+                    fragment.appendChild(tr);
+                });
+                tbody.appendChild(fragment);
+
                 updateStaffRowNumbers();
-                saveStaffToStorage();
                 if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
                 if (typeof filterStaffTableByType === 'function') filterStaffTableByType(window.currentStaffFilter || 'ALL');
-                
-                // Centered modal success notification or alert
+
+                // Centered modal success notification
                 showCustomConfirm({
                     title: 'นำเข้าข้อมูลสำเร็จ!',
-                    message: `นำเข้าข้อมูลสู่ระบบเรียบร้อยแล้ว จำนวน ${addedCount} รายการ`,
+                    message: `นำเข้าข้อมูลสู่ระบบเรียบร้อยแล้ว จำนวน ${staffList.length.toLocaleString()} รายการ`,
                     confirmText: 'ตกลง',
                     cancelText: 'ปิด',
                     iconClass: 'fas fa-check-circle text-emerald-500'
                 });
-                
+
             } catch(err) {
                 console.error(err);
                 alert('เกิดข้อผิดพลาดในการบันทึกข้อมูลเข้าตาราง: ' + err.message);
@@ -2594,13 +2604,14 @@
             
             showCustomConfirm({
                 title: 'ยืนยันล้างข้อมูลทั้งหมด?',
-                message: `คุณต้องการลบข้อมูลตำแหน่งทั้งหมด (${rowCount} รายการ) ออกจากระบบหรือไม่? ข้อมูลจะถูกลบทั้งหมดและไม่สามารถกู้คืนได้`,
+                message: `คุณต้องการลบข้อมูลตำแหน่งทั้งหมด (${rowCount.toLocaleString()} รายการ) ออกจากระบบหรือไม่? ข้อมูลจะถูกลบทั้งหมดและไม่สามารถกู้คืนได้`,
                 confirmText: 'ล้างข้อมูลทั้งหมด',
                 iconClass: 'fas fa-trash-alt',
-                onConfirm: () => {
+                onConfirm: async () => {
+                    await StaffDB.clearStaff();
                     const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
                     allTypes.forEach(t => {
-                        localStorage.removeItem('staff_data_' + t);
+                        try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
                     });
                     if (tbody) {
                         tbody.innerHTML = '<tr><td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
@@ -2893,35 +2904,141 @@
             toggleStaffModal();
         }
         
-        function saveStaffToStorage() {
+                // ======================= HIGH-CAPACITY STORAGE (INDEXEDDB) =======================
+        // Solves localStorage 5MB quota limit for large datasets (e.g. 2,500+ records)
+        const StaffDB = {
+            dbName: 'HR_MOPH_DATABASE',
+            dbVersion: 1,
+            storeName: 'staff_store',
+            db: null,
+            init() {
+                if (this.db) return Promise.resolve(this.db);
+                return new Promise((resolve) => {
+                    if (typeof indexedDB === 'undefined') {
+                        resolve(null);
+                        return;
+                    }
+                    const req = indexedDB.open(this.dbName, this.dbVersion);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(this.storeName)) {
+                            db.createObjectStore(this.storeName);
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        this.db = e.target.result;
+                        resolve(this.db);
+                    };
+                    req.onerror = () => resolve(null);
+                });
+            },
+            async saveStaff(staffList) {
+                try {
+                    const db = await this.init();
+                    if (db) {
+                        return new Promise((resolve) => {
+                            const tx = db.transaction(this.storeName, 'readwrite');
+                            const store = tx.objectStore(this.storeName);
+                            store.put(staffList, 'staff_records');
+                            tx.oncomplete = () => resolve(true);
+                            tx.onerror = () => resolve(false);
+                        });
+                    }
+                } catch (err) {
+                    console.warn('IndexedDB save failed:', err);
+                }
+                return false;
+            },
+            async getStaff() {
+                try {
+                    const db = await this.init();
+                    if (db) {
+                        return new Promise((resolve) => {
+                            const tx = db.transaction(this.storeName, 'readonly');
+                            const store = tx.objectStore(this.storeName);
+                            const req = store.get('staff_records');
+                            req.onsuccess = () => resolve(req.result || null);
+                            req.onerror = () => resolve(null);
+                        });
+                    }
+                } catch (err) {
+                    console.warn('IndexedDB get failed:', err);
+                }
+                return null;
+            },
+            async clearStaff() {
+                try {
+                    const db = await this.init();
+                    if (db) {
+                        return new Promise((resolve) => {
+                            const tx = db.transaction(this.storeName, 'readwrite');
+                            const store = tx.objectStore(this.storeName);
+                            store.clear();
+                            tx.oncomplete = () => resolve();
+                            tx.onerror = () => resolve();
+                        });
+                    }
+                } catch (err) {}
+            }
+        };
+
+async function saveStaffToStorage() {
             const tbody = document.getElementById('staff-moph-table-body');
             if (!tbody) return;
-            const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
             
-            allTypes.forEach(t => {
-                const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => {
-                    if (r.id === 'staff-empty-filter-row') return false;
-                    const st = r.getAttribute('data-staff-type') || (r.children[14] ? r.children[14].innerText.trim() : '');
-                    if (t === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา') {
-                        return st === t || st.includes('รายวัน') || st.includes('จ้างเหมา');
-                    }
-                    return st === t;
-                });
-                
-                if (rows.length > 0) {
-                    const cloneContainer = document.createElement('tbody');
-                    rows.forEach(r => {
-                        const cl = r.cloneNode(true);
-                        cl.style.display = '';
-                        cloneContainer.appendChild(cl);
-                    });
-                    localStorage.setItem('staff_data_' + t, cloneContainer.innerHTML);
-                } else {
-                    if (localStorage.getItem('staff_data_' + t)) {
-                        localStorage.setItem('staff_data_' + t, '');
-                    }
-                }
+            const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => 
+                r.id !== 'staff-empty-filter-row' && 
+                !r.innerText.includes('กำลังโหลด') && 
+                !r.innerText.includes('ยังไม่มีข้อมูล')
+            );
+            
+            const staffList = rows.map(r => {
+                const getC = (idx) => (r.children[idx] ? r.children[idx].innerText.trim() : '');
+                const rawPos = getC(1).replace(/ใบประกอบฯ.*$/, '').trim();
+                return {
+                    pos_no: rawPos,
+                    pos_status: getC(2),
+                    agency_district: getC(3),
+                    agency_prefix: getC(4),
+                    agency_name: getC(5),
+                    agency_group: getC(6),
+                    agency_internal: getC(7),
+                    actual_district: getC(8),
+                    actual_prefix: getC(9),
+                    actual_name: getC(10),
+                    pos_name: getC(11),
+                    pos_type: getC(12),
+                    pos_level: getC(13),
+                    staff_type: r.getAttribute('data-staff-type') || getC(14),
+                    pers_title: getC(15),
+                    pers_fname: getC(16),
+                    pers_lname: getC(17),
+                    pers_idcard: getC(18),
+                    duty_status: getC(19),
+                    pers_startdate: r.getAttribute('data-pers-startdate') || getC(20),
+                    pers_degree: getC(21),
+                    major: getC(22),
+                    specialist_cert: getC(23),
+                    institution: getC(24),
+                    pers_graddate: r.getAttribute('data-pers-graddate') || getC(25),
+                    pers_gpa: getC(26),
+                    lic_no: getC(27),
+                    lic_name: getC(28),
+                    lic_issue: r.getAttribute('data-lic-issue') || getC(29),
+                    lic_expire: r.getAttribute('data-lic-expire') || getC(30),
+                    lic_org: getC(31)
+                };
             });
+
+            // 1. Save to high-capacity IndexedDB (No 5MB limit)
+            await StaffDB.saveStaff(staffList);
+
+            // 2. Clear heavy legacy HTML strings in localStorage to free browser space
+            const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
+            allTypes.forEach(t => {
+                try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
+            });
+
             if (typeof updateStaffFilterCounts === 'function') {
                 updateStaffFilterCounts();
             }
@@ -3155,81 +3272,101 @@ function renderStaffRowHtml(item) {
             filterStaffTableByType(window.currentStaffFilter || 'ALL');
         }
 
-        function loadStaffFromStorage() {
+        async function loadStaffFromStorage() {
             const tbody = document.getElementById('staff-moph-table-body');
             if (!tbody) return;
             tbody.innerHTML = '';
             
-            const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
             const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
             let totalRowsCount = 0;
 
-            allTypes.forEach(type => {
-                const savedData = localStorage.getItem('staff_data_' + type);
-                if (savedData && savedData.includes('text-center') && !savedData.includes('ยังไม่มีข้อมูล')) {
-                    const temp = document.createElement('tbody');
-                    temp.innerHTML = savedData;
-                    temp.querySelectorAll('tr').forEach(r => {
-                        if (!r.getAttribute('data-staff-type')) {
-                            r.setAttribute('data-staff-type', type);
-                        }
-                        // Reconcile savedData with vacantMap
-                        const pCell = r.querySelector('td:nth-child(2)');
-                        const posNo = pCell ? pCell.innerText.trim() : '';
-                        if (posNo && vacantMap[posNo] !== undefined) {
-                            const isOcc = vacantMap[posNo] === 'บันทึกในระบบ HROPS' || vacantMap[posNo] === 'บันทึกในระบบ HROPH';
-                            const statusCell = r.querySelector('td:nth-child(3)');
-                            if (statusCell) {
-                                const currentText = statusCell.innerText.trim();
-                                const expectedText = isOcc ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                                if (currentText !== expectedText) {
-                                    statusCell.innerHTML = isOcc
-                                        ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 border border-green-200"><i class="fas fa-user-check mr-1"></i>มีคนครอง</span>'
-                                        : '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 border border-red-200 shadow-sm"><i class="fas fa-user-slash mr-1"></i>ไม่มีคนครอง</span>';
-                                    r.className = isOcc ? 'hover:bg-gray-50 transition' : 'hover:bg-amber-50/40 bg-amber-50/15 transition';
-                                }
-                            }
-                        }
-                        // Pad missing cells if previously imported with fewer columns
-                        if (r.children.length > 1 && r.children.length < 33) {
-                            const lastCell = r.children[r.children.length - 1];
-                            const missing = 33 - r.children.length;
-                            for (let k = 0; k < missing; k++) {
-                                const newTd = document.createElement('td');
-                                newTd.className = 'text-center text-gray-400';
-                                newTd.innerText = '-';
-                                r.insertBefore(newTd, lastCell);
-                            }
-                        }
-                        tbody.appendChild(r);
-                        totalRowsCount++;
-                    });
-                } else if (defaultStaffData[type] && defaultStaffData[type].length > 0) {
-                    defaultStaffData[type].forEach(item => {
-                        const pNo = String(item.pos_no || '').trim();
-                        if (pNo && vacantMap[pNo] !== undefined) {
-                            item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                        }
-                        const tr = document.createElement('tr');
-                        tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
-                            ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
-                            : 'hover:bg-gray-50 transition';
-                        tr.innerHTML = renderStaffRowHtml(item);
-                        tr.setAttribute("data-staff-type", item.staff_type || type);
-                        tr.setAttribute("data-pers-startdate", item.pers_startdate || "");
-                        tr.setAttribute("data-pers-graddate", item.pers_graddate || "");
-                        tr.setAttribute("data-lic-issue", item.lic_issue || "");
-                        tr.setAttribute("data-lic-expire", item.lic_expire || "");
-                        tbody.appendChild(tr);
-                        totalRowsCount++;
-                    });
+            // 1. Try loading from high-capacity IndexedDB
+            let staffList = await StaffDB.getStaff();
+
+            // 2. Fallback to legacy localStorage if IndexedDB is empty
+            if (!staffList || staffList.length === 0) {
+                const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
+                let legacyList = [];
+                allTypes.forEach(type => {
+                    const savedData = localStorage.getItem('staff_data_' + type);
+                    if (savedData && savedData.includes('text-center') && !savedData.includes('ยังไม่มีข้อมูล')) {
+                        const temp = document.createElement('tbody');
+                        temp.innerHTML = savedData;
+                        temp.querySelectorAll('tr').forEach(r => {
+                            if (!r.getAttribute('data-staff-type')) r.setAttribute('data-staff-type', type);
+                            const getC = (idx) => (r.children[idx] ? r.children[idx].innerText.trim() : '');
+                            legacyList.push({
+                                pos_no: getC(1).replace(/ใบประกอบฯ.*$/, '').trim(),
+                                pos_status: getC(2),
+                                agency_district: getC(3),
+                                agency_prefix: getC(4),
+                                agency_name: getC(5),
+                                agency_group: getC(6),
+                                agency_internal: getC(7),
+                                actual_district: getC(8),
+                                actual_prefix: getC(9),
+                                actual_name: getC(10),
+                                pos_name: getC(11),
+                                pos_type: getC(12),
+                                pos_level: getC(13),
+                                staff_type: r.getAttribute('data-staff-type') || type,
+                                pers_title: getC(15),
+                                pers_fname: getC(16),
+                                pers_lname: getC(17),
+                                pers_idcard: getC(18),
+                                duty_status: getC(19),
+                                pers_startdate: r.getAttribute('data-pers-startdate') || getC(20),
+                                pers_degree: getC(21),
+                                major: getC(22),
+                                specialist_cert: getC(23),
+                                institution: getC(24),
+                                pers_graddate: r.getAttribute('data-pers-graddate') || getC(25),
+                                pers_gpa: getC(26),
+                                lic_no: getC(27),
+                                lic_name: getC(28),
+                                lic_issue: r.getAttribute('data-lic-issue') || getC(29),
+                                lic_expire: r.getAttribute('data-lic-expire') || getC(30),
+                                lic_org: getC(31)
+                            });
+                        });
+                    }
+                });
+                if (legacyList.length > 0) {
+                    staffList = legacyList;
+                    await StaffDB.saveStaff(legacyList);
+                    allTypes.forEach(t => { try { localStorage.removeItem('staff_data_' + t); } catch(e) {} });
                 }
-            });
+            }
+
+            // 3. Render rows using DocumentFragment
+            if (staffList && staffList.length > 0) {
+                const fragment = document.createDocumentFragment();
+                staffList.forEach(item => {
+                    const pNo = String(item.pos_no || '').trim();
+                    if (pNo && vacantMap[pNo] !== undefined) {
+                        item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
+                    }
+                    const tr = document.createElement('tr');
+                    tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
+                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
+                        : 'hover:bg-gray-50 transition';
+                    tr.setAttribute("data-staff-type", item.staff_type || 'พนักงานกระทรวงสาธารณสุข');
+                    tr.setAttribute("data-pers-startdate", item.pers_startdate || "");
+                    tr.setAttribute("data-pers-graddate", item.pers_graddate || "");
+                    tr.setAttribute("data-lic-issue", item.lic_issue || "");
+                    tr.setAttribute("data-lic-expire", item.lic_expire || "");
+                    tr.innerHTML = renderStaffRowHtml(item);
+                    fragment.appendChild(tr);
+                    totalRowsCount++;
+                });
+                tbody.appendChild(fragment);
+            }
 
             if (totalRowsCount === 0) {
                 tbody.innerHTML = '<tr><td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
             }
 
+            updateStaffRowNumbers();
             updateStaffFilterCounts();
             filterStaffTableByType(window.currentStaffFilter || 'ALL');
         }
