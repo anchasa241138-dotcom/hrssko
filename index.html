@@ -2417,7 +2417,133 @@
             reader.readAsArrayBuffer(file);
         }
 
-        async function executeImportStaffRows(validRows) {
+                // ======================= AUTOMATIC TWO-WAY UN变OCCUPIED SYNC =======================
+        // Synchronize all positions marked "ไม่มีคนครอง" to Vacant Management & Movements tabs
+        function syncUnoccupiedStaffPositions(staffList) {
+            if (!staffList || !Array.isArray(staffList) || staffList.length === 0) return;
+
+            const unoccupiedList = staffList.filter(s => 
+                String(s.pos_status || '').trim() === 'ไม่มีคนครอง' && 
+                s.pos_no && 
+                String(s.pos_no).trim() !== '-'
+            );
+
+            if (unoccupiedList.length === 0) return;
+
+            // 1. Sync to Position Movements (ความเคลื่อนไหวตำแหน่ง)
+            let movementList = (typeof getMovementData === "function") ? getMovementData() : [];
+            if (!Array.isArray(movementList)) movementList = [];
+            const existingMovePos = new Set(movementList.map(m => String(m.posNo || '').trim()));
+
+            let newMoveCount = 0;
+            unoccupiedList.forEach(item => {
+                const posNo = String(item.pos_no || '').trim();
+                if (!existingMovePos.has(posNo)) {
+                    movementList.unshift({
+                        date: item.pers_startdate ? (typeof formatDateToThai === 'function' ? formatDateToThai(item.pers_startdate) : item.pers_startdate) : new Date().toISOString().split("T")[0],
+                        posNo: posNo,
+                        posName: item.pos_name || "-",
+                        staffType: item.staff_type || "-",
+                        agencyName: item.agency_name || item.actual_name || "-",
+                        agencyPrefix: item.agency_prefix || item.actual_prefix || "-",
+                        district: item.agency_district || item.actual_district || "-",
+                        prefix: item.pers_title || "-",
+                        fname: item.pers_fname || "-",
+                        lname: item.pers_lname || "-",
+                        movementType: "ลาออก/สิ้นสุดสัญญาจ้าง",
+                        reason: "ตำแหน่งไม่มีคนครอง (ซิงค์จากระบบ)",
+                        orderNo: "-",
+                        sentToVacant: true
+                    });
+                    existingMovePos.add(posNo);
+                    newMoveCount++;
+                }
+            });
+
+            if (newMoveCount > 0 && typeof setMovementData === "function") {
+                setMovementData(movementList);
+                if (typeof loadMovementHistory === "function") {
+                    loadMovementHistory();
+                }
+            }
+
+            // 2. Sync to Vacant Positions Table (การบริหารตำแหน่งว่าง)
+            const vacantTbody = document.getElementById("vacant-table-body");
+            if (vacantTbody) {
+                const existingVacantPos = new Set();
+                vacantTbody.querySelectorAll("tr").forEach(r => {
+                    const pCell = r.querySelector("td:nth-child(5)");
+                    if (pCell) existingVacantPos.add(pCell.innerText.trim());
+                });
+
+                let newVacantCount = 0;
+                unoccupiedList.forEach(item => {
+                    const posNo = String(item.pos_no || '').trim();
+                    if (!existingVacantPos.has(posNo)) {
+                        const prefix = item.agency_prefix || (item.agency_name && item.agency_name.includes("รพ.สต.") ? "รพ.สต." : (item.agency_name && item.agency_name.includes("รพท.") ? "รพท." : (item.agency_name && item.agency_name.includes("รพช.") ? "รพช." : "สสจ.")));
+                        const district = item.agency_district || item.actual_district || "-";
+                        const rpst = prefix === "รพ.สต." ? (item.agency_name || item.actual_name || "-") : "-";
+                        const positionName = item.pos_name || "-";
+                        const empType = item.staff_type || "-";
+                        const vacantDate = item.pers_startdate || new Date().toISOString().split("T")[0];
+                        const formattedDate = (typeof formatDateToThai === 'function') ? formatDateToThai(vacantDate) : vacantDate;
+                        const vacantDays = (typeof calculateVacantDuration === 'function') ? calculateVacantDuration(vacantDate) : "-";
+
+                        const tr = document.createElement("tr");
+                        tr.className = "hover:bg-gray-50 transition bg-amber-50/15";
+                        tr.setAttribute("data-source", "staff-unoccupied-sync");
+                        tr.setAttribute("data-pos-no", posNo);
+                        tr.setAttribute("data-opstatus", "อัตราว่าง");
+                        tr.setAttribute("data-opresult", "-");
+
+                        tr.innerHTML = `
+                            <td class="text-center font-medium text-gray-500"></td>
+                            <td>${prefix}</td>
+                            <td>${district}</td>
+                            <td>${rpst}</td>
+                            <td class="text-center font-semibold text-moph">${posNo}</td>
+                            <td>${positionName}</td>
+                            <td><span class="inline-block px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700 font-medium">${empType}</span></td>
+                            <td class="text-center font-medium">${formattedDate}</td>
+                            <td class="text-center font-medium text-amber-700">${vacantDays}</td>
+                            <td class="text-center">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-200 shadow-sm">
+                                    <i class="fas fa-user-slash mr-1"></i>อัตราว่าง
+                                </span>
+                            </td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">-</td>
+                            <td class="text-center">
+                                <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editVacantPosition(this)"><i class="fas fa-edit"></i></button>
+                                <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
+                            </td>
+                        `;
+                        vacantTbody.appendChild(tr);
+                        existingVacantPos.add(posNo);
+                        newVacantCount++;
+                    }
+                });
+
+                if (newVacantCount > 0) {
+                    vacantTbody.querySelectorAll("tr").forEach((r, idx) => {
+                        const c = r.querySelector("td:first-child");
+                        if (c) c.innerText = idx + 1;
+                    });
+                    if (typeof saveToLocalStorage === "function") saveToLocalStorage();
+                    if (typeof updateAllVacantDaysInTable === "function") updateAllVacantDaysInTable();
+                    if (typeof renderVacantDashboard === "function") renderVacantDashboard();
+                }
+            }
+        }
+
+async function executeImportStaffRows(validRows) {
             try {
                 const tbody = document.getElementById('staff-moph-table-body');
                 if (!tbody) return;
@@ -2469,6 +2595,9 @@
 
                 // 1. Save directly to high-capacity IndexedDB
                 await StaffDB.saveStaff(staffList);
+
+                // Auto-sync any "ไม่มีคนครอง" positions to Vacant Management & Movements tabs
+                syncUnoccupiedStaffPositions(staffList);
 
                 // 2. Clear old heavy localStorage to keep clean
                 const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
@@ -3336,6 +3465,11 @@ function renderStaffRowHtml(item) {
                     await StaffDB.saveStaff(legacyList);
                     allTypes.forEach(t => { try { localStorage.removeItem('staff_data_' + t); } catch(e) {} });
                 }
+            }
+
+            // Auto-sync any "ไม่มีคนครอง" positions to Vacant Management & Movements tabs
+            if (staffList && staffList.length > 0) {
+                syncUnoccupiedStaffPositions(staffList);
             }
 
             // 3. Render rows using DocumentFragment
