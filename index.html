@@ -402,22 +402,6 @@
             <!-- Header -->
             <header class="bg-white shadow-sm h-16 flex items-center justify-between px-8 z-10 flex-shrink-0">
                 <h2 id="page-title" class="text-2xl font-bold text-gray-800">แดชบอร์ดแสดงสถานการณ์อัตรากำลังคน</h2>
-                <div class="flex items-center gap-3">
-                    <!-- Cloud Sync Status & Action Button -->
-                    <button type="button" onclick="openCloudSyncModal()" id="cloud-sync-header-btn" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shadow-xs bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100" title="คลิกเพื่อตั้งค่าหรือซิงค์ข้อมูลออนไลน์ร่วมกันทุกเครื่อง">
-                        <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-                        <i class="fas fa-cloud"></i>
-                        <span id="cloud-sync-status-text">ระบบซิงค์ออนไลน์</span>
-                    </button>
-                    <button type="button" onclick="pullFromSharedCloud(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shadow-xs" title="ดึงข้อมูลล่าสุดจากออนไลน์">
-                        <i class="fas fa-sync-alt" id="cloud-pull-icon"></i>
-                        <span class="hidden sm:inline">ดึงข้อมูลล่าสุด</span>
-                    </button>
-                    <button class="text-gray-500 hover:text-moph transition relative">
-                        <i class="fas fa-bell text-xl"></i>
-                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">3</span>
-                    </button>
-                </div>
             </header>
 
             <!-- Content Area -->
@@ -5184,6 +5168,141 @@
                 }));
             }
 
+            const ACC_THEME_MAP = {
+                emerald: {
+                    cardBorder: 'border-emerald-200 hover:border-emerald-300',
+                    leftStripe: 'border-l-4 border-l-emerald-500',
+                    headerBg: 'bg-gradient-to-r from-emerald-50 via-emerald-50/60 to-white hover:from-emerald-100/80 hover:via-emerald-50',
+                    iconBox: 'bg-emerald-600 text-white border-emerald-600 shadow-emerald-200',
+                    titleText: 'text-emerald-950',
+                    subText: 'text-emerald-700/80',
+                    countBadge: 'bg-emerald-600 text-white shadow-xs',
+                    catTag: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    theadBg: 'bg-emerald-50/40 text-emerald-900 border-emerald-100'
+                },
+                blue: {
+                    cardBorder: 'border-sky-200 hover:border-sky-300',
+                    leftStripe: 'border-l-4 border-l-sky-500',
+                    headerBg: 'bg-gradient-to-r from-sky-50 via-sky-50/60 to-white hover:from-sky-100/80 hover:via-sky-50',
+                    iconBox: 'bg-sky-600 text-white border-sky-600 shadow-sky-200',
+                    titleText: 'text-sky-950',
+                    subText: 'text-sky-700/80',
+                    countBadge: 'bg-sky-600 text-white shadow-xs',
+                    catTag: 'bg-sky-50 text-sky-700 border-sky-200',
+                    theadBg: 'bg-sky-50/40 text-sky-900 border-sky-100'
+                },
+                indigo: {
+                    cardBorder: 'border-indigo-200 hover:border-indigo-300',
+                    leftStripe: 'border-l-4 border-l-indigo-500',
+                    headerBg: 'bg-gradient-to-r from-indigo-50 via-indigo-50/60 to-white hover:from-indigo-100/80 hover:via-indigo-50',
+                    iconBox: 'bg-indigo-600 text-white border-indigo-600 shadow-indigo-200',
+                    titleText: 'text-indigo-950',
+                    subText: 'text-indigo-700/80',
+                    countBadge: 'bg-indigo-600 text-white shadow-xs',
+                    catTag: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                    theadBg: 'bg-indigo-50/40 text-indigo-900 border-indigo-100'
+                },
+                purple: {
+                    cardBorder: 'border-purple-200 hover:border-purple-300',
+                    leftStripe: 'border-l-4 border-l-purple-500',
+                    headerBg: 'bg-gradient-to-r from-purple-50 via-purple-50/60 to-white hover:from-purple-100/80 hover:via-purple-50',
+                    iconBox: 'bg-purple-600 text-white border-purple-600 shadow-purple-200',
+                    titleText: 'text-purple-950',
+                    subText: 'text-purple-700/80',
+                    countBadge: 'bg-purple-600 text-white shadow-xs',
+                    catTag: 'bg-purple-50 text-purple-700 border-purple-200',
+                    theadBg: 'bg-purple-50/40 text-purple-900 border-purple-100'
+                },
+                amber: {
+                    cardBorder: 'border-amber-200 hover:border-amber-300',
+                    leftStripe: 'border-l-4 border-l-amber-500',
+                    headerBg: 'bg-gradient-to-r from-amber-50 via-amber-50/60 to-white hover:from-amber-100/80 hover:via-amber-50',
+                    iconBox: 'bg-amber-500 text-white border-amber-500 shadow-amber-200',
+                    titleText: 'text-amber-950',
+                    subText: 'text-amber-700/80',
+                    countBadge: 'bg-amber-500 text-white shadow-xs',
+                    catTag: 'bg-amber-50 text-amber-800 border-amber-200',
+                    theadBg: 'bg-amber-50/40 text-amber-900 border-amber-100'
+                },
+                teal: {
+                    cardBorder: 'border-teal-200 hover:border-teal-300',
+                    leftStripe: 'border-l-4 border-l-teal-500',
+                    headerBg: 'bg-gradient-to-r from-teal-50 via-teal-50/60 to-white hover:from-teal-100/80 hover:via-teal-50',
+                    iconBox: 'bg-teal-600 text-white border-teal-600 shadow-teal-200',
+                    titleText: 'text-teal-950',
+                    subText: 'text-teal-700/80',
+                    countBadge: 'bg-teal-600 text-white shadow-xs',
+                    catTag: 'bg-teal-50 text-teal-700 border-teal-200',
+                    theadBg: 'bg-teal-50/40 text-teal-900 border-teal-100'
+                },
+                rose: {
+                    cardBorder: 'border-rose-200 hover:border-rose-300',
+                    leftStripe: 'border-l-4 border-l-rose-500',
+                    headerBg: 'bg-gradient-to-r from-rose-50 via-rose-50/60 to-white hover:from-rose-100/80 hover:via-rose-50',
+                    iconBox: 'bg-rose-600 text-white border-rose-600 shadow-rose-200',
+                    titleText: 'text-rose-950',
+                    subText: 'text-rose-700/80',
+                    countBadge: 'bg-rose-600 text-white shadow-xs',
+                    catTag: 'bg-rose-50 text-rose-700 border-rose-200',
+                    theadBg: 'bg-rose-50/40 text-rose-900 border-rose-100'
+                },
+                sky: {
+                    cardBorder: 'border-sky-200 hover:border-sky-300',
+                    leftStripe: 'border-l-4 border-l-sky-500',
+                    headerBg: 'bg-gradient-to-r from-sky-50 via-sky-50/60 to-white hover:from-sky-100/80 hover:via-sky-50',
+                    iconBox: 'bg-sky-600 text-white border-sky-600 shadow-sky-200',
+                    titleText: 'text-sky-950',
+                    subText: 'text-sky-700/80',
+                    countBadge: 'bg-sky-600 text-white shadow-xs',
+                    catTag: 'bg-sky-50 text-sky-700 border-sky-200',
+                    theadBg: 'bg-sky-50/40 text-sky-900 border-sky-100'
+                },
+                cyan: {
+                    cardBorder: 'border-cyan-200 hover:border-cyan-300',
+                    leftStripe: 'border-l-4 border-l-cyan-500',
+                    headerBg: 'bg-gradient-to-r from-cyan-50 via-cyan-50/60 to-white hover:from-cyan-100/80 hover:via-cyan-50',
+                    iconBox: 'bg-cyan-600 text-white border-cyan-600 shadow-cyan-200',
+                    titleText: 'text-cyan-950',
+                    subText: 'text-cyan-700/80',
+                    countBadge: 'bg-cyan-600 text-white shadow-xs',
+                    catTag: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                    theadBg: 'bg-cyan-50/40 text-cyan-900 border-cyan-100'
+                },
+                violet: {
+                    cardBorder: 'border-violet-200 hover:border-violet-300',
+                    leftStripe: 'border-l-4 border-l-violet-500',
+                    headerBg: 'bg-gradient-to-r from-violet-50 via-violet-50/60 to-white hover:from-violet-100/80 hover:via-violet-50',
+                    iconBox: 'bg-violet-600 text-white border-violet-600 shadow-violet-200',
+                    titleText: 'text-violet-950',
+                    subText: 'text-violet-700/80',
+                    countBadge: 'bg-violet-600 text-white shadow-xs',
+                    catTag: 'bg-violet-50 text-violet-700 border-violet-200',
+                    theadBg: 'bg-violet-50/40 text-violet-900 border-violet-100'
+                },
+                fuchsia: {
+                    cardBorder: 'border-fuchsia-200 hover:border-fuchsia-300',
+                    leftStripe: 'border-l-4 border-l-fuchsia-500',
+                    headerBg: 'bg-gradient-to-r from-fuchsia-50 via-fuchsia-50/60 to-white hover:from-fuchsia-100/80 hover:via-fuchsia-50',
+                    iconBox: 'bg-fuchsia-600 text-white border-fuchsia-600 shadow-fuchsia-200',
+                    titleText: 'text-fuchsia-950',
+                    subText: 'text-fuchsia-700/80',
+                    countBadge: 'bg-fuchsia-600 text-white shadow-xs',
+                    catTag: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+                    theadBg: 'bg-fuchsia-50/40 text-fuchsia-900 border-fuchsia-100'
+                },
+                slate: {
+                    cardBorder: 'border-slate-200 hover:border-slate-300',
+                    leftStripe: 'border-l-4 border-l-slate-500',
+                    headerBg: 'bg-gradient-to-r from-slate-100 via-slate-50 to-white hover:from-slate-200/70 hover:via-slate-100',
+                    iconBox: 'bg-slate-600 text-white border-slate-600 shadow-slate-200',
+                    titleText: 'text-slate-900',
+                    subText: 'text-slate-600',
+                    countBadge: 'bg-slate-600 text-white shadow-xs',
+                    catTag: 'bg-slate-100 text-slate-700 border-slate-200',
+                    theadBg: 'bg-slate-50 text-slate-700 border-slate-200'
+                }
+            };
+
             let html = '';
             categories.forEach((cat, idx) => {
                 let itemsInCat = displayList.filter(v => cat.matcher(v));
@@ -5200,29 +5319,32 @@
 
                 // When an operational status filter is active, auto-open categories with items
                 const isOpenByDefault = dashState.filterOpStatus ? (catTotal > 0) : (idx === 0 || catTotal > 0);
+                const thm = ACC_THEME_MAP[cat.color] || ACC_THEME_MAP.slate;
 
                 html += `
-                    <div class="border border-gray-200 rounded-xl overflow-hidden shadow-sm transition hover:border-gray-300">
-                        <div onclick="toggleAccordionItem('${cat.id}')" class="bg-gray-50/80 hover:bg-gray-100 p-4 flex items-center justify-between cursor-pointer transition select-none">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-white shadow-sm border border-gray-200 text-${cat.color}-600 flex items-center justify-center text-base">
+                    <div class="border ${thm.cardBorder} ${thm.leftStripe} rounded-xl overflow-hidden shadow-sm transition">
+                        <div onclick="toggleAccordionItem('${cat.id}')" class="${thm.headerBg} p-4 flex items-center justify-between cursor-pointer transition select-none">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-10 h-10 rounded-xl ${thm.iconBox} shadow-sm border flex items-center justify-center text-base shrink-0">
                                     <i class="fas ${cat.icon}"></i>
                                 </div>
                                 <div>
-                                    <h4 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                                    <h4 class="text-sm sm:text-[15px] font-bold ${thm.titleText} flex items-center gap-2">
                                         ${cat.name}
-                                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${catTotal > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-600'}">${catTotal} อัตรา</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${catTotal > 0 ? thm.countBadge : 'bg-gray-200 text-gray-600'}">${catTotal} อัตรา</span>
                                     </h4>
-                                    <p class="text-[11px] text-gray-500">${dashState.accordionMode === 'STATUS' ? 'รายการตำแหน่งตามสถานะการดำเนินการ' : 'ขั้นตอนการดำเนินงานและการติดตามผล'}</p>
+                                    <p class="text-[11px] font-medium ${thm.subText}">${dashState.accordionMode === 'STATUS' ? 'รายการตำแหน่งตามสถานะการดำเนินการ' : 'ขั้นตอนการดำเนินงานและการติดตามผล'}</p>
                                 </div>
                             </div>
 
                             <div class="flex items-center gap-2 sm:gap-3">
                                 <div class="hidden sm:flex items-center gap-1.5 text-xs">
-                                    <span class="px-2 py-0.5 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200">ยังไม่เสร็จ: ${catPending}</span>
-                                    <span class="px-2 py-0.5 rounded-full font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">เสร็จสิ้น: ${catComp}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full font-semibold bg-white/90 text-amber-700 border border-amber-200 shadow-2xs">ยังไม่เสร็จ: ${catPending}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full font-semibold bg-white/90 text-emerald-700 border border-emerald-200 shadow-2xs">เสร็จสิ้น: ${catComp}</span>
                                 </div>
-                                <i id="acc-chevron-${cat.id}" class="fas ${isOpenByDefault ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-400"></i>
+                                <div class="w-7 h-7 rounded-lg bg-white/80 border border-black/5 flex items-center justify-center">
+                                    <i id="acc-chevron-${cat.id}" class="fas ${isOpenByDefault ? 'fa-chevron-up' : 'fa-chevron-down'} text-gray-500 text-xs"></i>
+                                </div>
                             </div>
                         </div>
 
@@ -5235,7 +5357,7 @@
                             ` : `
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left text-xs whitespace-nowrap">
-                                        <thead class="bg-gray-50 text-gray-600 font-semibold uppercase text-[11px] border-b border-gray-200">
+                                        <thead class="${thm.theadBg} font-semibold uppercase text-[11px] border-b">
                                             <tr>
                                                 <th class="py-2.5 px-3 text-center">ลำดับ</th>
                                                 <th class="py-2.5 px-3 text-center">ตำแหน่งเลขที่</th>
@@ -5258,13 +5380,13 @@
                                                 const actionCatLabel = getVacantActionCategory(item);
 
                                                 return `
-                                                    <tr class="hover:bg-gray-50 transition">
+                                                    <tr class="hover:bg-gray-50/80 transition">
                                                         <td class="py-2 px-3 text-center text-gray-400">${rowIdx + 1}</td>
                                                         <td class="py-2 px-3 text-center font-bold text-moph">${item.posNo || '-'}</td>
                                                         <td class="py-2 px-3 font-medium text-gray-800">${item.posName || '-'}</td>
                                                         <td class="py-2 px-3 text-gray-600">${item.staffType || '-'}</td>
                                                         <td class="py-2 px-3">
-                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${thm.catTag}">
                                                                 ${actionCatLabel}
                                                             </span>
                                                         </td>
