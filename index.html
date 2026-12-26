@@ -468,55 +468,51 @@
                             </div>
                         </div>
 
-                        <!-- MULTI-SELECT FILTER BAR (เลือกดูได้มากกว่า 1 ประเภท: พนักงานราชการ, พนักงานกระทรวงสาธารณสุข, ลูกจ้างชั่วคราว (รายเดือน)) -->
-                        <div class="mt-5 pt-5 border-t border-white/15 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                        <!-- CLEAN 2-COLUMN DROPDOWN FILTER BAR -->
+                        <div class="mt-5 pt-5 border-t border-white/15 grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
                             
-                            <!-- Employee Type Multi-Select Chips -->
-                            <div class="lg:col-span-7 flex flex-col gap-2">
-                                <div class="flex items-center gap-2.5">
+                            <!-- 1: ตัวกรอง "ประเภทการจ้าง" (Dropdown Select สบายตา ไม่รก) -->
+                            <div class="flex flex-col gap-2">
+                                <div class="flex items-center justify-between">
                                     <span class="text-xs font-semibold text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
-                                        <i class="fas fa-filter text-moph-gold"></i> เลือกดูประเภทการจ้าง (เลือกได้มากกว่า 1 ประเภท):
+                                        <i class="fas fa-filter text-moph-gold"></i> ประเภทการจ้าง:
                                     </span>
-                                    <span id="selected-types-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/30 text-emerald-300 font-medium border border-emerald-400/30">เลือก 3 จาก 3 ประเภท</span>
+                                    <span id="selected-types-badge" class="px-2.5 py-0.5 rounded-full text-[11px] bg-white/20 text-emerald-100 font-medium border border-white/20">ทั้งหมด (5 ประเภท)</span>
                                 </div>
-                                <div class="flex items-center gap-2 flex-wrap" id="dash-emp-types-container">
-                                    <button type="button" onclick="toggleDashEmpType('ALL')" id="btn-type-all" class="dash-type-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-emerald-400/40 bg-emerald-500 text-white">
-                                        <i class="fas fa-check-double mr-1"></i> เลือกทั้งหมด
-                                    </button>
-                                    <button type="button" onclick="toggleDashEmpType('พนักงานราชการ')" id="btn-type-gov" class="dash-type-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-yellow-400/40 bg-yellow-400 text-slate-900">
-                                        <span class="w-2 h-2 rounded-full bg-yellow-600 inline-block mr-1"></span> พนักงานราชการ
-                                    </button>
-                                    <button type="button" onclick="toggleDashEmpType('พนักงานกระทรวงสาธารณสุข')" id="btn-type-moph" class="dash-type-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-emerald-400/40 bg-emerald-400 text-slate-900">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-700 inline-block mr-1"></span> พนักงานกระทรวงสาธารณสุข
-                                    </button>
-                                    <button type="button" onclick="toggleDashEmpType('ลูกจ้างชั่วคราว (รายเดือน)')" id="btn-type-temp" class="dash-type-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-sky-400/40 bg-sky-400 text-slate-900">
-                                        <span class="w-2 h-2 rounded-full bg-sky-700 inline-block mr-1"></span> ลูกจ้างชั่วคราว (รายเดือน)
-                                    </button>
+                                <div class="relative flex-1">
+                                    <select id="dash-emp-type-select" onchange="setDashEmpTypeFilter(this.value)" class="w-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-3.5 py-2.5 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-slate-900 transition cursor-pointer appearance-none pr-8">
+                                        <option value="ALL" class="bg-slate-900 text-white font-medium">ทุกประเภทการจ้าง (ทั้งหมด)</option>
+                                        <option value="พนักงานราชการ" class="bg-slate-900 text-white font-medium">🟡 พนักงานราชการ</option>
+                                        <option value="ลูกจ้างประจำ" class="bg-slate-900 text-white font-medium">🟠 ลูกจ้างประจำ</option>
+                                        <option value="พนักงานกระทรวงสาธารณสุข" class="bg-slate-900 text-white font-medium">🟢 พนักงานกระทรวงสาธารณสุข</option>
+                                        <option value="ลูกจ้างชั่วคราว (รายเดือน)" class="bg-slate-900 text-white font-medium">🔵 ลูกจ้างชั่วคราว (รายเดือน)</option>
+                                        <option value="ลูกจ้างชั่วคราวรายวัน/จ้างเหมา" class="bg-slate-900 text-white font-medium">🟣 ลูกจ้างรายวัน/จ้างเหมา</option>
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-emerald-300">
+                                        <i class="fas fa-chevron-down text-[10px]"></i>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- 1: ช่องกรองเลือก "ประเภทหน่วยบริการ" (รูปที่ 3) -->
-                            <div class="lg:col-span-5 flex flex-col gap-2">
+                            <!-- 2: ตัวกรอง "ประเภทหน่วยบริการ" (Dropdown Select) -->
+                            <div class="flex flex-col gap-2">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-semibold text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fas fa-hospital text-moph-gold"></i> ประเภทหน่วยบริการ:
                                     </span>
-                                    <span id="selected-unit-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20 text-emerald-100 font-medium border border-white/20">ทั้งหมด</span>
+                                    <span id="selected-unit-badge" class="px-2.5 py-0.5 rounded-full text-[11px] bg-white/20 text-emerald-100 font-medium border border-white/20">ทั้งหมด</span>
                                 </div>
-                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                    <!-- ช่องกรองเลือก Dropdown Select -->
-                                    <div class="relative flex-1">
-                                        <select id="dash-unit-select" onchange="setDashUnitFilter(this.value)" class="w-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-slate-900 transition cursor-pointer appearance-none pr-8">
-                                            <option value="ทั้งหมด" class="bg-slate-900 text-white font-medium">ทุกประเภทหน่วยบริการ (ทั้งหมด)</option>
-                                            <option value="สสจ." class="bg-slate-900 text-white font-medium">สสจ. (สำนักงานสาธารณสุขจังหวัด)</option>
-                                            <option value="รพท." class="bg-slate-900 text-white font-medium">รพท. (โรงพยาบาลทั่วไป)</option>
-                                            <option value="รพช." class="bg-slate-900 text-white font-medium">รพช. (โรงพยาบาลชุมชน)</option>
-                                            <option value="สสอ." class="bg-slate-900 text-white font-medium">สสอ. (สำนักงานสาธารณสุขอำเภอ)</option>
-                                            <option value="รพ.สต." class="bg-slate-900 text-white font-medium">รพ.สต. (โรงพยาบาลส่งเสริมสุขภาพตำบล)</option>
-                                        </select>
-                                        <div class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-emerald-300">
-                                            <i class="fas fa-chevron-down text-[10px]"></i>
-                                        </div>
+                                <div class="relative flex-1">
+                                    <select id="dash-unit-select" onchange="setDashUnitFilter(this.value)" class="w-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-3.5 py-2.5 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-slate-900 transition cursor-pointer appearance-none pr-8">
+                                        <option value="ทั้งหมด" class="bg-slate-900 text-white font-medium">ทุกประเภทหน่วยบริการ (ทั้งหมด)</option>
+                                        <option value="สสจ." class="bg-slate-900 text-white font-medium">สสจ. (สำนักงานสาธารณสุขจังหวัด)</option>
+                                        <option value="รพท." class="bg-slate-900 text-white font-medium">รพท. (โรงพยาบาลทั่วไป)</option>
+                                        <option value="รพช." class="bg-slate-900 text-white font-medium">รพช. (โรงพยาบาลชุมชน)</option>
+                                        <option value="สสอ." class="bg-slate-900 text-white font-medium">สสอ. (สำนักงานสาธารณสุขอำเภอ)</option>
+                                        <option value="รพ.สต." class="bg-slate-900 text-white font-medium">รพ.สต. (โรงพยาบาลส่งเสริมสุขภาพตำบล)</option>
+                                    </select>
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-emerald-300">
+                                        <i class="fas fa-chevron-down text-[10px]"></i>
                                     </div>
                                 </div>
                             </div>
@@ -4097,7 +4093,8 @@
         // =========================================================================
 
         window.dashState = {
-            selectedTypes: ['พนักงานราชการ', 'พนักงานกระทรวงสาธารณสุข', 'ลูกจ้างชั่วคราว (รายเดือน)'],
+            selectedTypes: ['พนักงานราชการ', 'ลูกจ้างประจำ', 'พนักงานกระทรวงสาธารณสุข', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'],
+            selectedEmpTypeOption: 'ALL',
             selectedUnit: 'ทั้งหมด',
             accordionTab: 'ALL',
             accordionMode: 'CATEGORY',
@@ -4108,27 +4105,22 @@
         window.vacantOpStatusChartInstance = null;
         window.resignationDonutChartInstance = null;
 
+        const DASH_ALL_EMP_TYPES = ['พนักงานราชการ', 'ลูกจ้างประจำ', 'พนักงานกระทรวงสาธารณสุข', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
+
         // --- Filter Handlers ---
-        function toggleDashEmpType(type) {
-            const allTypes = ['พนักงานราชการ', 'พนักงานกระทรวงสาธารณสุข', 'ลูกจ้างชั่วคราว (รายเดือน)'];
-            if (type === 'ALL') {
-                if (dashState.selectedTypes.length === allTypes.length) {
-                    dashState.selectedTypes = ['พนักงานกระทรวงสาธารณสุข'];
-                } else {
-                    dashState.selectedTypes = [...allTypes];
-                }
+        function setDashEmpTypeFilter(typeVal) {
+            dashState.selectedEmpTypeOption = typeVal || 'ALL';
+            if (dashState.selectedEmpTypeOption === 'ALL') {
+                dashState.selectedTypes = [...DASH_ALL_EMP_TYPES];
             } else {
-                const idx = dashState.selectedTypes.indexOf(type);
-                if (idx > -1) {
-                    if (dashState.selectedTypes.length > 1) {
-                        dashState.selectedTypes.splice(idx, 1);
-                    }
-                } else {
-                    dashState.selectedTypes.push(type);
-                }
+                dashState.selectedTypes = [dashState.selectedEmpTypeOption];
             }
             updateDashFilterUI();
             renderVacantDashboard();
+        }
+
+        function toggleDashEmpType(type) {
+            setDashEmpTypeFilter(type);
         }
 
         function setDashUnitFilter(unit) {
@@ -4146,43 +4138,15 @@
         }
 
         function updateDashFilterUI() {
-            const allTypes = ['พนักงานราชการ', 'พนักงานกระทรวงสาธารณสุข', 'ลูกจ้างชั่วคราว (รายเดือน)'];
-            const btnAll = document.getElementById('btn-type-all');
-            const btnGov = document.getElementById('btn-type-gov');
-            const btnMoph = document.getElementById('btn-type-moph');
-            const btnTemp = document.getElementById('btn-type-temp');
+            const sel = document.getElementById('dash-emp-type-select');
             const badge = document.getElementById('selected-types-badge');
+            const currentOpt = dashState.selectedEmpTypeOption || 'ALL';
 
+            if (sel && sel.value !== currentOpt) {
+                sel.value = currentOpt;
+            }
             if (badge) {
-                badge.innerText = `เลือก ${dashState.selectedTypes.length} จาก 3 ประเภท`;
-            }
-
-            if (btnAll) {
-                const isAll = dashState.selectedTypes.length === allTypes.length;
-                btnAll.className = isAll
-                    ? 'dash-type-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-emerald-400/40 bg-emerald-500 text-white'
-                    : 'dash-type-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white/10 text-white hover:bg-white/20 border border-white/20';
-            }
-
-            if (btnGov) {
-                const active = dashState.selectedTypes.includes('พนักงานราชการ');
-                btnGov.className = active
-                    ? 'dash-type-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-yellow-400/40 bg-yellow-400 text-slate-900'
-                    : 'dash-type-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white/10 text-white/70 hover:bg-white/20 border border-white/20';
-            }
-
-            if (btnMoph) {
-                const active = dashState.selectedTypes.includes('พนักงานกระทรวงสาธารณสุข');
-                btnMoph.className = active
-                    ? 'dash-type-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-emerald-400/40 bg-emerald-400 text-slate-900'
-                    : 'dash-type-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white/10 text-white/70 hover:bg-white/20 border border-white/20';
-            }
-
-            if (btnTemp) {
-                const active = dashState.selectedTypes.includes('ลูกจ้างชั่วคราว (รายเดือน)');
-                btnTemp.className = active
-                    ? 'dash-type-chip active px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm border border-sky-400/40 bg-sky-400 text-slate-900'
-                    : 'dash-type-chip px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white/10 text-white/70 hover:bg-white/20 border border-white/20';
+                badge.innerText = currentOpt === 'ALL' ? 'ทั้งหมด' : currentOpt;
             }
         }
 
@@ -4229,6 +4193,10 @@
                         normalizedType = 'พนักงานกระทรวงสาธารณสุข';
                     } else if (rawStaffType.includes('ราชการ')) {
                         normalizedType = 'พนักงานราชการ';
+                    } else if (rawStaffType.includes('ประจำ')) {
+                        normalizedType = 'ลูกจ้างประจำ';
+                    } else if (rawStaffType.includes('รายวัน') || rawStaffType.includes('จ้างเหมา')) {
+                        normalizedType = 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา';
                     } else if (rawStaffType.includes('ลูกจ้างชั่วคราว') || rawStaffType.includes('รายเดือน')) {
                         normalizedType = 'ลูกจ้างชั่วคราว (รายเดือน)';
                     }
@@ -4281,9 +4249,18 @@
         }
 
         // --- Filter Helpers for Staff & Vacant Records ---
+        function isDashEmpTypeMatch(rawType) {
+            if (!dashState.selectedEmpTypeOption || dashState.selectedEmpTypeOption === 'ALL') return true;
+            const st = String(rawType || '').trim();
+            if (dashState.selectedEmpTypeOption === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา') {
+                return st === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา' || st.includes('รายวัน') || st.includes('จ้างเหมา');
+            }
+            return dashState.selectedTypes.includes(st);
+        }
+
         function getDashFilteredStaff() {
             const allStaff = getDashAllStaffRecords();
-            let filteredStaff = allStaff.filter(s => dashState.selectedTypes.includes(s.staff_type));
+            let filteredStaff = allStaff.filter(s => isDashEmpTypeMatch(s.staff_type));
             if (dashState.selectedUnit !== 'ทั้งหมด') {
                 filteredStaff = filteredStaff.filter(s => {
                     const prefix = (s.agency_prefix || s.actual_prefix || '').trim();
@@ -4301,7 +4278,7 @@
 
         function getDashFilteredVacant() {
             const allVacant = getDashAllVacantRecords();
-            let filteredVacant = allVacant.filter(v => dashState.selectedTypes.includes(v.staffType));
+            let filteredVacant = allVacant.filter(v => isDashEmpTypeMatch(v.staffType));
             if (dashState.selectedUnit !== 'ทั้งหมด') {
                 filteredVacant = filteredVacant.filter(v => {
                     const prefix = (v.prefix || '').trim();
@@ -5411,10 +5388,8 @@
 
         // --- Export to Excel Function ---
         function exportVacantDashboardExcel() {
-            const allStaff = getDashAllStaffRecords();
-            const allVacant = getDashAllVacantRecords();
-            let filteredStaff = allStaff.filter(s => dashState.selectedTypes.includes(s.staff_type));
-            let filteredVacant = allVacant.filter(v => dashState.selectedTypes.includes(v.staffType));
+            const filteredStaff = getDashFilteredStaff();
+            const filteredVacant = getDashFilteredVacant();
 
             let totalCurr = filteredStaff.length;
             let occCurr = filteredStaff.filter(s => s.pos_status === 'มีคนครอง').length;
