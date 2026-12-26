@@ -402,9 +402,16 @@
             <!-- Header -->
             <header class="bg-white shadow-sm h-16 flex items-center justify-between px-8 z-10 flex-shrink-0">
                 <h2 id="page-title" class="text-2xl font-bold text-gray-800">แดชบอร์ดแสดงสถานการณ์อัตรากำลังคน</h2>
-                <div class="flex items-center gap-4">
-                    <button class="text-gray-500 hover:text-moph transition">
-                        <i class="fas fa-search text-xl"></i>
+                <div class="flex items-center gap-3">
+                    <!-- Cloud Sync Status & Action Button -->
+                    <button type="button" onclick="openCloudSyncModal()" id="cloud-sync-header-btn" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shadow-xs bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100" title="คลิกเพื่อตั้งค่าหรือซิงค์ข้อมูลออนไลน์ร่วมกันทุกเครื่อง">
+                        <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                        <i class="fas fa-cloud"></i>
+                        <span id="cloud-sync-status-text">ระบบซิงค์ออนไลน์</span>
+                    </button>
+                    <button type="button" onclick="pullFromSharedCloud(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shadow-xs" title="ดึงข้อมูลล่าสุดจากออนไลน์">
+                        <i class="fas fa-sync-alt" id="cloud-pull-icon"></i>
+                        <span class="hidden sm:inline">ดึงข้อมูลล่าสุด</span>
                     </button>
                     <button class="text-gray-500 hover:text-moph transition relative">
                         <i class="fas fa-bell text-xl"></i>
@@ -1216,6 +1223,9 @@
                                   <button onclick="exportStaffExcel()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition shadow-sm text-sm font-medium" title="ดาวน์โหลดเป็น Excel">
                                       <i class="fas fa-download mr-1"></i> ส่งออก Excel
                                   </button>
+                                  <button type="button" onclick="syncAllDataToCloud(true)" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition shadow-sm text-sm font-medium flex items-center gap-1.5" title="บันทึกและซิงค์ข้อมูลชุดนี้ขึ้น GitHub ออนไลน์ เพื่อให้คอมเครื่องอื่นเห็นข้อมูลตรงกันทั้งหมด">
+                                      <i class="fas fa-cloud-upload-alt"></i> ซิงค์ขึ้นออนไลน์
+                                  </button>
                                   <button type="button" onclick="clearAllStaffData()" class="bg-rose-50 text-rose-600 border border-rose-200 px-3.5 py-2 rounded-md hover:bg-rose-600 hover:text-white transition shadow-sm text-sm font-medium flex items-center gap-1.5" title="ล้างข้อมูลทั้งหมดในตารางนี้">
                                       <i class="fas fa-trash-alt text-xs"></i> ล้างข้อมูลทั้งหมด
                                   </button>
@@ -2026,6 +2036,7 @@
             const tbody = document.getElementById('vacant-table-body');
             if (tbody) {
                 localStorage.setItem('vacant_table_data', tbody.innerHTML);
+                if (typeof CloudSync !== 'undefined') CloudSync.scheduleAutoPush();
             }
         }
 
@@ -2083,13 +2094,12 @@
                 document.documentElement.classList.add('user-logged-in');
             }
             loadFromLocalStorage();
-            loadStaffFromStorage();
-            // Render the dashboard on first load
-            setTimeout(() => {
+            loadStaffFromStorage().then(async () => {
+                await pullFromSharedCloud(false);
                 if (typeof renderVacantDashboard === 'function') {
                     renderVacantDashboard();
                 }
-            }, 200);
+            });
         });
 
 
@@ -2654,6 +2664,10 @@
 
                 // 1. Save directly to high-capacity IndexedDB
                 await StaffDB.saveStaff(staffList);
+                localStorage.setItem('local_db_updated_at', new Date().toISOString());
+                CloudSync.scheduleAutoPush();
+            localStorage.setItem('local_db_updated_at', new Date().toISOString());
+            CloudSync.scheduleAutoPush();
 
                 // Auto-sync any "ไม่มีคนครอง" positions to Vacant Management & Movements tabs
                 syncUnoccupiedStaffPositions(staffList);
@@ -2796,6 +2810,8 @@
                 iconClass: 'fas fa-trash-alt',
                 onConfirm: async () => {
                     await StaffDB.clearStaff();
+                    localStorage.setItem('local_db_updated_at', new Date().toISOString());
+                    CloudSync.scheduleAutoPush();
                     const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
                     allTypes.forEach(t => {
                         try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
@@ -3139,7 +3155,385 @@
             }
         };
 
-async function saveStaffToStorage() {
+
+        // ======================= GITHUB CLOUD REAL-TIME SYNC ENGINE =======================
+        // Enables all computers opening the link to see the exact same data automatically,
+        // and pushes updates directly to GitHub API (data/shared-db.json) with zero backend server required.
+        const CloudSync = {
+            owner: 'anchasa241138-dotcom',
+            repo: 'hrssko',
+            branch: 'main',
+            filePath: 'data/shared-db.json',
+            syncTimer: null,
+            isSyncing: false,
+
+            getToken() {
+                return (localStorage.getItem('gh_cloud_sync_token') || '').trim();
+            },
+            isAutoSyncEnabled() {
+                return localStorage.getItem('gh_cloud_auto_sync') !== 'false';
+            },
+            setStatusUI(state, text) {
+                const dot = document.getElementById('cloud-sync-dot');
+                const label = document.getElementById('cloud-sync-status-text');
+                const btn = document.getElementById('cloud-sync-header-btn');
+                if (!dot || !label || !btn) return;
+
+                label.innerText = text;
+                if (state === 'syncing') {
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+                    btn.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shadow-xs bg-amber-50 text-amber-700 border-amber-200';
+                } else if (state === 'synced') {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                    btn.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shadow-xs bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+                } else if (state === 'error') {
+                    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                    btn.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shadow-xs bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+                    btn.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shadow-xs bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100';
+                }
+            },
+
+            // Fetch latest shared-db.json bypassing CDN cache so every device gets instant updates
+            async fetchSharedData() {
+                const token = this.getToken();
+                // 1. If token available or public GitHub API accessible, fetch via GitHub API / raw with cache-busting
+                try {
+                    const headers = { 'Accept': 'application/vnd.github.v3.raw' };
+                    if (token) headers['Authorization'] = 'Bearer ' + token;
+                    const apiUrl = `https://api.github.com/repos/${this.owner}/${this.repo}/contents/${this.filePath}?ref=${this.branch}&t=${Date.now()}`;
+                    const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+                    if (res.ok) {
+                        return await res.json();
+                    }
+                } catch (e) {
+                    console.warn('GitHub API raw fetch fallback:', e);
+                }
+
+                // 2. Fallback to relative path (works on GitHub Pages & localhost)
+                try {
+                    const relRes = await fetch(`./${this.filePath}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (relRes.ok) {
+                        return await relRes.json();
+                    }
+                } catch (e) {
+                    console.warn('Relative shared-db fetch failed:', e);
+                }
+                return null;
+            },
+
+            // Push full snapshot (staffList + vacantHtml + movements) to GitHub repository
+            async pushSharedData(manualNotify = false) {
+                const token = this.getToken();
+                if (!token) {
+                    if (manualNotify) {
+                        openCloudSyncModal();
+                    }
+                    return false;
+                }
+
+                if (this.isSyncing) return false;
+                this.isSyncing = true;
+                this.setStatusUI('syncing', 'กำลังซิงค์ขึ้นออนไลน์...');
+
+                try {
+                    const staffList = (await StaffDB.getStaff()) || [];
+                    const vacantTbody = document.getElementById('vacant-table-body');
+                    const vacantHtml = localStorage.getItem('vacant_table_data') || (vacantTbody ? vacantTbody.innerHTML : '');
+                    const movements = (typeof getMovementData === 'function') ? getMovementData() : [];
+
+                    const payloadObj = {
+                        updatedAt: new Date().toISOString(),
+                        version: 2,
+                        recordCount: staffList.length,
+                        staffList: staffList,
+                        vacantHtml: vacantHtml,
+                        movements: movements
+                    };
+
+                    // Get current file SHA (if exists)
+                    let currentSha = null;
+                    const metaUrl = `https://api.github.com/repos/${this.owner}/${this.repo}/contents/${this.filePath}?ref=${this.branch}&t=${Date.now()}`;
+                    const metaRes = await fetch(metaUrl, {
+                        headers: {
+                            'Accept': 'application/vnd.github.v3+json',
+                            'Authorization': 'Bearer ' + token
+                        },
+                        cache: 'no-store'
+                    });
+
+                    if (metaRes.ok) {
+                        const metaJson = await metaRes.json();
+                        currentSha = metaJson.sha;
+                    } else if (metaRes.status === 401 || metaRes.status === 403) {
+                        throw new Error('รหัส GitHub Token ไม่ถูกต้อง หรือไม่ได้ติ๊กสิทธิ์ repo');
+                    }
+
+                    // UTF-8 safe base64 encoding for Thai characters & large payloads
+                    const jsonString = JSON.stringify(payloadObj);
+                    const utf8Bytes = new TextEncoder().encode(jsonString);
+                    let binaryStr = '';
+                    const chunkSize = 0x8000;
+                    for (let i = 0; i < utf8Bytes.length; i += chunkSize) {
+                        binaryStr += String.fromCharCode.apply(null, utf8Bytes.subarray(i, i + chunkSize));
+                    }
+                    const base64Content = btoa(binaryStr);
+
+                    const putBody = {
+                        message: `chore(data): sync shared HR database (${staffList.length} positions)`,
+                        content: base64Content,
+                        branch: this.branch
+                    };
+                    if (currentSha) putBody.sha = currentSha;
+
+                    const putRes = await fetch(`https://api.github.com/repos/${this.owner}/${this.repo}/contents/${this.filePath}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Accept': 'application/vnd.github.v3+json',
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(putBody)
+                    });
+
+                    if (!putRes.ok) {
+                        const errData = await putRes.json().catch(() => ({}));
+                        throw new Error(errData.message || ('HTTP ' + putRes.status));
+                    }
+
+                    localStorage.setItem('local_db_updated_at', payloadObj.updatedAt);
+                    const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    this.setStatusUI('synced', `ซิงค์ออนไลน์แล้ว (${timeStr})`);
+
+                    const lastSyncEl = document.getElementById('cloud-modal-last-sync');
+                    if (lastSyncEl) {
+                        lastSyncEl.innerText = `อัปเดตล่าสุดเมื่อ ${timeStr} (${staffList.length.toLocaleString()} รายการ)`;
+                    }
+
+                    if (manualNotify) {
+                        closeCloudSyncModal();
+                        showCustomConfirm({
+                            title: 'ซิงค์ขึ้นออนไลน์สำเร็จ!',
+                            message: `อัปเดตข้อมูลทั้ง ${staffList.length.toLocaleString()} รายการ ขึ้นระบบออนไลน์เรียบร้อยแล้ว ตอนนี้คอมพิวเตอร์และมือถือทุกเครื่องที่เปิดลิงก์จะเห็นข้อมูลชุดเดียวกันทั้งหมดทันที!`,
+                            confirmText: 'ตกลง',
+                            cancelText: 'ปิด',
+                            iconClass: 'fas fa-cloud-upload-alt text-indigo-600'
+                        });
+                    }
+                    this.isSyncing = false;
+                    return true;
+                } catch (err) {
+                    console.error('CloudSync push error:', err);
+                    this.isSyncing = false;
+                    this.setStatusUI('error', 'ซิงค์ไม่สำเร็จ (คลิกตรวจสอบ)');
+                    if (manualNotify) {
+                        alert('ไม่สามารถซิงค์ขึ้น GitHub ได้: ' + err.message);
+                    }
+                    return false;
+                }
+            },
+
+            scheduleAutoPush() {
+                if (!this.getToken() || !this.isAutoSyncEnabled()) return;
+                if (this.syncTimer) clearTimeout(this.syncTimer);
+                this.setStatusUI('syncing', 'รอซิงค์อัตโนมัติ...');
+                this.syncTimer = setTimeout(() => {
+                    this.pushSharedData(false);
+                }, 1500);
+            }
+        };
+
+        function openCloudSyncModal() {
+            const modal = document.getElementById('cloudSyncModal');
+            const inp = document.getElementById('gh-sync-token-input');
+            const chk = document.getElementById('gh-auto-sync-chk');
+            const lastSyncEl = document.getElementById('cloud-modal-last-sync');
+
+            if (inp) inp.value = CloudSync.getToken();
+            if (chk) chk.checked = CloudSync.isAutoSyncEnabled();
+
+            if (lastSyncEl) {
+                lastSyncEl.innerText = 'กำลังตรวจสอบข้อมูลบน GitHub...';
+                CloudSync.fetchSharedData().then(data => {
+                    if (data && data.updatedAt) {
+                        const dt = new Date(data.updatedAt);
+                        const count = Array.isArray(data.staffList) ? data.staffList.length : 0;
+                        lastSyncEl.innerText = `${dt.toLocaleDateString('th-TH')} ${dt.toLocaleTimeString('th-TH')} (${count.toLocaleString()} รายการ)`;
+                    } else {
+                        lastSyncEl.innerText = 'ยังไม่มีข้อมูลบนคลาวด์ (กดปุ่มซิงค์เพื่ออัปโหลดครั้งแรก)';
+                    }
+                });
+            }
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeCloudSyncModal() {
+            const modal = document.getElementById('cloudSyncModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function toggleGhTokenVisibility() {
+            const inp = document.getElementById('gh-sync-token-input');
+            const eye = document.getElementById('gh-token-eye');
+            if (!inp) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                if (eye) eye.className = 'fas fa-eye-slash';
+            } else {
+                inp.type = 'password';
+                if (eye) eye.className = 'fas fa-eye';
+            }
+        }
+
+        function saveCloudSyncSettings() {
+            const inp = document.getElementById('gh-sync-token-input');
+            const chk = document.getElementById('gh-auto-sync-chk');
+            if (inp) localStorage.setItem('gh_cloud_sync_token', inp.value.trim());
+            if (chk) localStorage.setItem('gh_cloud_auto_sync', chk.checked ? 'true' : 'false');
+            closeCloudSyncModal();
+            if (CloudSync.getToken()) {
+                CloudSync.setStatusUI('synced', 'เชื่อมต่อซิงค์ออนไลน์พร้อมใช้งาน');
+            }
+        }
+
+        async function saveAndPushCloudNow() {
+            const inp = document.getElementById('gh-sync-token-input');
+            const chk = document.getElementById('gh-auto-sync-chk');
+            if (inp) localStorage.setItem('gh_cloud_sync_token', inp.value.trim());
+            if (chk) localStorage.setItem('gh_cloud_auto_sync', chk.checked ? 'true' : 'false');
+            if (!CloudSync.getToken()) {
+                alert('กรุณาวางรหัส GitHub Personal Access Token ในช่องก่อนกดซิงค์ครับ');
+                return;
+            }
+            await CloudSync.pushSharedData(true);
+        }
+
+        async function syncAllDataToCloud(manual = true) {
+            await CloudSync.pushSharedData(manual);
+        }
+
+        async function pullFromSharedCloud(manualNotify = false) {
+            const icon = document.getElementById('cloud-pull-icon');
+            if (icon) icon.classList.add('fa-spin');
+            CloudSync.setStatusUI('syncing', 'กำลังดึงข้อมูลออนไลน์...');
+
+            try {
+                const cloudData = await CloudSync.fetchSharedData();
+                if (icon) icon.classList.remove('fa-spin');
+
+                if (!cloudData || (!Array.isArray(cloudData.staffList))) {
+                    CloudSync.setStatusUI('idle', 'ระบบซิงค์ออนไลน์');
+                    if (manualNotify) {
+                        alert('ยังไม่มีข้อมูลที่ซิงค์ไว้บนระบบออนไลน์');
+                    }
+                    return false;
+                }
+
+                // If automatic pull on page load: check if cloud has newer or non-empty data
+                const localUpdatedAt = localStorage.getItem('local_db_updated_at');
+                const localStaff = (await StaffDB.getStaff()) || [];
+
+                const shouldApply = manualNotify ||
+                    (cloudData.staffList.length > 0 && localStaff.length === 0) ||
+                    (cloudData.updatedAt && (!localUpdatedAt || cloudData.updatedAt > localUpdatedAt));
+
+                if (shouldApply && (cloudData.staffList.length > 0 || cloudData.updatedAt)) {
+                    await StaffDB.saveStaff(cloudData.staffList || []);
+                    if (cloudData.vacantHtml !== undefined && cloudData.vacantHtml !== '') {
+                        localStorage.setItem('vacant_table_data', cloudData.vacantHtml);
+                        const vTbody = document.getElementById('vacant-table-body');
+                        if (vTbody) vTbody.innerHTML = cloudData.vacantHtml;
+                    }
+                    if (Array.isArray(cloudData.movements) && cloudData.movements.length > 0) {
+                        localStorage.setItem('position_movements_v2', JSON.stringify(cloudData.movements));
+                    }
+                    if (cloudData.updatedAt) {
+                        localStorage.setItem('local_db_updated_at', cloudData.updatedAt);
+                    }
+
+                    // Re-render all views
+                    if (typeof loadFromLocalStorage === 'function') loadFromLocalStorage();
+                    await renderStaffListToDom(cloudData.staffList || []);
+                    if (typeof loadMovementHistory === 'function') loadMovementHistory();
+                    if (typeof renderVacantDashboard === 'function') renderVacantDashboard();
+
+                    const dt = cloudData.updatedAt ? new Date(cloudData.updatedAt) : new Date();
+                    const timeStr = dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    CloudSync.setStatusUI('synced', `ข้อมูลออนไลน์ล่าสุด (${(cloudData.staffList || []).length.toLocaleString()} รายการ)`);
+
+                    if (manualNotify) {
+                        closeCloudSyncModal();
+                        showCustomConfirm({
+                            title: 'ดึงข้อมูลออนไลน์ล่าสุดสำเร็จ!',
+                            message: `อัปเดตข้อมูลตรงกับระบบกลางเรียบร้อยแล้ว จำนวน ${(cloudData.staffList || []).length.toLocaleString()} รายการ (อัปเดตเมื่อ ${dt.toLocaleDateString('th-TH')} ${timeStr})`,
+                            confirmText: 'ตกลง',
+                            cancelText: 'ปิด',
+                            iconClass: 'fas fa-check-circle text-emerald-500'
+                        });
+                    }
+                    return true;
+                } else {
+                    if (localStaff.length > 0) {
+                        CloudSync.setStatusUI('synced', `ข้อมูลในเครื่อง (${localStaff.length.toLocaleString()} รายการ)`);
+                    } else {
+                        CloudSync.setStatusUI('idle', 'ระบบซิงค์ออนไลน์');
+                    }
+                    return false;
+                }
+            } catch (err) {
+                if (icon) icon.classList.remove('fa-spin');
+                CloudSync.setStatusUI('error', 'ดึงข้อมูลไม่สำเร็จ');
+                console.warn('pullFromSharedCloud error:', err);
+                return false;
+            }
+        }
+
+        async function renderStaffListToDom(staffList) {
+            const tbody = document.getElementById('staff-moph-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
+
+            if (staffList && staffList.length > 0) {
+                syncUnoccupiedStaffPositions(staffList);
+                const fragment = document.createDocumentFragment();
+                staffList.forEach(item => {
+                    const pNo = String(item.pos_no || '').trim();
+                    if (pNo && vacantMap[pNo] !== undefined) {
+                        item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
+                        if (vacantMap[pNo]) item.op_status = vacantMap[pNo];
+                    }
+                    const tr = document.createElement('tr');
+                    tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
+                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
+                        : 'hover:bg-gray-50 transition';
+                    tr.setAttribute("data-staff-type", item.staff_type || 'พนักงานกระทรวงสาธารณสุข');
+                    tr.setAttribute("data-pers-startdate", item.pers_startdate || "");
+                    tr.setAttribute("data-pers-graddate", item.pers_graddate || "");
+                    tr.setAttribute("data-lic-issue", item.lic_issue || "");
+                    tr.setAttribute("data-lic-expire", item.lic_expire || "");
+                    tr.innerHTML = renderStaffRowHtml(item);
+                    fragment.appendChild(tr);
+                });
+                tbody.appendChild(fragment);
+            } else {
+                tbody.innerHTML = '<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
+            }
+
+            updateStaffRowNumbers();
+            updateStaffFilterCounts();
+            filterStaffTableByType(window.currentStaffFilter || 'ALL');
+        }
+
+        async function saveStaffToStorage() {
             const tbody = document.getElementById('staff-moph-table-body');
             if (!tbody) return;
             
@@ -5413,6 +5807,7 @@ function switchAppTab(tabId, element, staffType = null) {
 
         function setMovementData(data) {
             localStorage.setItem("position_movements_v2", JSON.stringify(data));
+            if (typeof CloudSync !== 'undefined') CloudSync.scheduleAutoPush();
         }
 
         function toggleMovementModal() {
@@ -6287,6 +6682,90 @@ function switchAppTab(tabId, element, staffType = null) {
 
 
     
+    
+    <!-- ======================= CLOUD SYNC CONFIGURATION MODAL (GITHUB / ONLINE DB) ======================= -->
+    <div id="cloudSyncModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-[110] p-4 transition-all">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-indigo-50 to-sky-50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fas fa-cloud-upload-alt text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-800">ซิงค์ฐานข้อมูลออนไลน์ (ทุกเครื่องเห็นตรงกัน)</h3>
+                        <p class="text-xs text-gray-500">เชื่อมโยงกับ GitHub Repository: <span class="font-semibold text-indigo-700">anchasa241138-dotcom/hrssko</span></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCloudSyncModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-white flex items-center justify-center transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 space-y-1">
+                    <div class="font-bold flex items-center gap-1.5 text-sm">
+                        <i class="fas fa-globe-asia text-emerald-600"></i> การดูข้อมูลจากเครื่องอื่น (ไม่ต้องใส่รหัสใดๆ)
+                    </div>
+                    <p class="leading-relaxed">คอมพิวเตอร์หรือมือถือทุกเครื่องที่เปิดลิงก์ออนไลน์ จะดึงข้อมูลล่าสุดมาแสดงอัตโนมัติทันที! ส่วนรหัสด้านล่างใช้เฉพาะเครื่องที่ต้องการ <b>"อัปโหลด/แก้ไขข้อมูลกลาง"</b> เท่านั้น</p>
+                </div>
+
+                <!-- Last Sync Info -->
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200">
+                    <span class="text-gray-500 font-medium">สถานะข้อมูลออนไลน์ล่าสุด:</span>
+                    <span id="cloud-modal-last-sync" class="font-bold text-gray-800">กำลังตรวจสอบ...</span>
+                </div>
+
+                <!-- GitHub Token Input -->
+                <div class="space-y-2">
+                    <label class="block font-bold text-gray-700">
+                        รหัสเชื่อมต่อ GitHub สำหรับผู้แก้ไขข้อมูล (Personal Access Token)
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="gh-sync-token-input" placeholder="วางรหัส ghp_xxxxxxxxxxxx หรือ github_pat_xxxx ที่นี่" class="w-full pl-3.5 pr-10 py-2.5 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-mono">
+                        <button type="button" onclick="toggleGhTokenVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-eye" id="gh-token-eye"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-gray-500 pt-0.5">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="gh-auto-sync-chk" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                            <span>ซิงค์อัตโนมัติทุกครั้งที่นำเข้าไฟล์หรือแก้ไขข้อมูล</span>
+                        </label>
+                        <a href="https://github.com/settings/tokens/new?scopes=repo&description=HR-SSKO-CloudSync" target="_blank" class="text-indigo-600 hover:underline font-semibold flex items-center gap-1">
+                            <i class="fas fa-external-link-alt text-[10px]"></i> สร้างรหัส Token (คลิก)
+                        </a>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-100 text-[11px] text-indigo-900 space-y-1 leading-relaxed">
+                    <div class="font-bold"><i class="fas fa-magic mr-1"></i> วิธีสร้างรหัส Token ครั้งเดียว (ใช้เวลา 15 วินาที):</div>
+                    <ol class="list-decimal list-inside space-y-0.5 text-indigo-800">
+                        <li>คลิกปุ่ม <b>"สร้างรหัส Token"</b> ด้านบน (ล็อกอินบัญชี GitHub ของคุณ)</li>
+                        <li>ช่อง Expiration เลือก <b>No expiration</b> (ไม่หมดอายุ) และติ๊กถูกช่อง <b>repo</b></li>
+                        <li>เลื่อนลงล่างสุดกดปุ่มสีเขียว <b>Generate token</b> แล้วคัดลอกรหัสมาวางในช่องด้านบน</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-3.5 border-t border-gray-100 bg-gray-50">
+                <button type="button" onclick="pullFromSharedCloud(true)" class="py-2 px-3.5 rounded-xl text-xs font-semibold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 transition flex items-center gap-1.5">
+                    <i class="fas fa-cloud-download-alt text-emerald-600"></i> ดึงข้อมูลออนไลน์มาทับเครื่องนี้
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="saveCloudSyncSettings()" class="py-2 px-4 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-900 text-white transition">
+                        บันทึกตั้งค่า
+                    </button>
+                    <button type="button" onclick="saveAndPushCloudNow()" id="cloud-push-now-btn" class="py-2 px-4 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition flex items-center gap-1.5">
+                        <i class="fas fa-cloud-upload-alt"></i> บันทึก & ซิงค์ข้อมูลขึ้นออนไลน์ทันที
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ======================= IMPORT CONFIRMATION & PREVIEW MODAL ======================= -->
     <div id="importConfirmModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-[100] p-4 transition-all">
         <div id="importConfirmCard" class="bg-white rounded-2xl shadow-2xl max-w-xl w-full flex flex-col max-h-[90vh] overflow-hidden border border-gray-100 transform transition-all duration-200 scale-95 opacity-0">
