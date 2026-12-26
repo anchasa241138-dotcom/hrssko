@@ -1305,6 +1305,30 @@
                                   </tbody>
                               </table>
                           </div>
+
+                          <!-- HIGH-SPEED PAGINATION BAR -->
+                          <div id="staff-pagination-bar" class="flex flex-wrap items-center justify-between gap-3 pt-3 mt-2 border-t border-gray-100 text-xs text-gray-600">
+                              <div class="flex items-center gap-2">
+                                  <span id="staff-page-info" class="font-medium text-gray-700">แสดง 0 - 0 จาก 0 รายการ</span>
+                                  <span class="text-gray-300">|</span>
+                                  <label class="flex items-center gap-1.5">
+                                      <span>แสดงหน้าละ:</span>
+                                      <select id="staff-page-size" onchange="changeStaffPageSize(this.value)" class="bg-white border border-gray-300 rounded-md px-2 py-1 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-1 focus:ring-moph cursor-pointer">
+                                          <option value="50">50 แถว (เร็วมาก)</option>
+                                          <option value="100" selected>100 แถว (แนะนำ)</option>
+                                          <option value="250">250 แถว</option>
+                                          <option value="500">500 แถว</option>
+                                      </select>
+                                  </label>
+                              </div>
+                              <div class="flex items-center gap-1.5" id="staff-page-controls">
+                                  <button type="button" onclick="goToStaffPage(1)" id="btn-page-first" class="px-2.5 py-1.5 rounded-md border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition" title="หน้าแรก"><i class="fas fa-angle-double-left"></i></button>
+                                  <button type="button" onclick="goToStaffPage(window.staffCurrentPage - 1)" id="btn-page-prev" class="px-3 py-1.5 rounded-md border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition">ก่อนหน้า</button>
+                                  <span id="staff-page-indicator" class="px-3 py-1.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">หน้า 1 / 1</span>
+                                  <button type="button" onclick="goToStaffPage(window.staffCurrentPage + 1)" id="btn-page-next" class="px-3 py-1.5 rounded-md border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition">ถัดไป</button>
+                                  <button type="button" onclick="goToStaffPage(window.staffTotalPages || 1)" id="btn-page-last" class="px-2.5 py-1.5 rounded-md border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition" title="หน้าสุดท้าย"><i class="fas fa-angle-double-right"></i></button>
+                              </div>
+                          </div>
                       </div>
                   </div>
 
@@ -1959,28 +1983,22 @@
                 }
             }
 
-            // 4. Update live DOM table row if staff table is currently rendered
-            const liveTbody = document.getElementById('staff-moph-table-body');
-            if (liveTbody) {
-                let domChanged = false;
-                liveTbody.querySelectorAll('tr').forEach(r => {
-                    const pCell = r.querySelector('td:nth-child(1)');
-                    const rowPosNo = pCell ? pCell.innerText.trim().replace(/ใบประกอบฯ.*$/, '').trim() : '';
-                    if (rowPosNo === cleanPosNo) {
-                        const statusCell = r.querySelector('td:nth-child(2)');
-                        if (statusCell) {
-                            statusCell.innerHTML = statusBadgeHtml;
-                        }
-                        const opCell = r.querySelector('td:nth-child(3)');
-                        if (opCell && opStatusVal) {
-                            opCell.innerText = opStatusVal;
-                        }
-                        r.className = rowClass;
-                        domChanged = true;
+            // 4. Update in-memory window.allStaffData and re-render current page instantaneously
+            if (Array.isArray(window.allStaffData) && window.allStaffData.length > 0) {
+                let memChanged = false;
+                window.allStaffData.forEach(item => {
+                    if (String(item.pos_no || '').trim() === cleanPosNo) {
+                        item.pos_status = targetStatus;
+                        if (opStatusVal) item.op_status = opStatusVal;
+                        item._searchStr = null;
+                        memChanged = true;
                     }
                 });
-                if (domChanged && typeof saveStaffToStorage === 'function') {
-                    saveStaffToStorage();
+                if (memChanged) {
+                    await StaffDB.saveStaff(window.allStaffData);
+                    localStorage.setItem('local_db_updated_at', new Date().toISOString());
+                    if (typeof CloudSync !== 'undefined') CloudSync.scheduleAutoPush();
+                    renderCurrentStaffPage();
                 }
             }
         }
@@ -2157,6 +2175,7 @@
 
         
         let editingStaffRow = null;
+            window.editingStaffIndex = null;
 
         function toggleStaffModal() {
             setTimeout(() => ThaiDatePicker.init(), 50);
@@ -2181,61 +2200,58 @@
                 "วุฒิการศึกษาในตำแหน่ง", "สาขาวิชาเอกของวุฒิในตำแหน่ง", "วันที่สำเร็จการศึกษาของวุฒิในตำแหน่ง",
                 "เลขใบประกอบ", "ใบประกอบ", "วันออกใบประกอบ", "วันหมดอายุ", "สถาบันออกใบประกอบ"
             ];
-            
-            const tbody = document.getElementById("staff-moph-table-body");
-            if (!tbody) {
-                alert('ไม่พบตารางข้อมูลตำแหน่ง');
-                return;
-            }
-            
-            const rows = tbody.querySelectorAll("tr");
-            let aoaData = [headers];
-            let exportRowCount = 0;
-            
-            rows.forEach((row) => {
-                if (row.id === 'staff-empty-filter-row' || row.style.display === 'none') return;
-                const rowText = row.innerText || '';
-                if (rowText.includes("กำลังโหลดข้อมูล") || rowText.includes("ยังไม่มีข้อมูล")) return;
-                
-                const cols = row.querySelectorAll("td");
-                if (cols.length < 2) return;
-                
-                let rowData = [];
-                // Process each column up to header count (ignoring action buttons at end)
-                for (let i = 0; i < headers.length; i++) {
-                    if (i < cols.length) {
-                        let cellText = cols[i].innerText.trim();
-                        if (i === 0) {
-                            cellText = cellText.replace(/[\r\n]+/g, ' ').replace(/ใบประกอบฯ.*$/, '').trim();
-                        }
-                        rowData.push(cellText);
-                    } else {
-                        rowData.push("-");
-                    }
-                }
-                aoaData.push(rowData);
-                exportRowCount++;
-            });
 
-            if (exportRowCount === 0) {
+            const sourceList = Array.isArray(window.filteredStaffData) ? window.filteredStaffData : (window.allStaffData || []);
+            if (sourceList.length === 0) {
                 alert('ไม่พบข้อมูลตำแหน่งสำหรับส่งออกตามเงื่อนไขที่เลือก');
                 return;
             }
 
+            let aoaData = [headers];
+            sourceList.forEach(item => {
+                const isUnocc = (item.pos_status || '').trim() === 'ไม่มีคนครอง';
+                aoaData.push([
+                    item.pos_no || '-',
+                    isUnocc ? 'ไม่มีคนครอง' : 'มีคนครอง',
+                    item.op_status || '-',
+                    item.staff_type || '-',
+                    isUnocc ? '-' : (item.duty_status || '-'),
+                    item.actual_full_agency || '-',
+                    item.actual_district || '-',
+                    item.actual_prefix || '-',
+                    item.actual_name || '-',
+                    item.j18_full_agency || '-',
+                    item.agency_district || '-',
+                    item.agency_prefix || '-',
+                    item.agency_name || '-',
+                    item.agency_group || '-',
+                    item.agency_internal || '-',
+                    item.pos_name || '-',
+                    isUnocc ? '-' : (item.pers_title || '-'),
+                    isUnocc ? '-' : (item.pers_fname || '-'),
+                    isUnocc ? '-' : (item.pers_lname || '-'),
+                    isUnocc ? '-' : (item.pers_startdate && item.pers_startdate !== '-' ? formatDateToThai(item.pers_startdate) : '-'),
+                    isUnocc ? '-' : (item.pers_degree || '-'),
+                    isUnocc ? '-' : (item.major || '-'),
+                    isUnocc ? '-' : (item.pers_graddate && item.pers_graddate !== '-' ? formatDateToThai(item.pers_graddate) : '-'),
+                    isUnocc ? '-' : (item.lic_no || '-'),
+                    isUnocc ? '-' : (item.lic_name || '-'),
+                    isUnocc ? '-' : (item.lic_issue && item.lic_issue !== '-' ? formatDateToThai(item.lic_issue) : '-'),
+                    isUnocc ? '-' : (item.lic_expire && item.lic_expire !== '-' ? formatDateToThai(item.lic_expire) : '-'),
+                    isUnocc ? '-' : (item.lic_org || '-')
+                ]);
+            });
+
             const filterName = (window.currentStaffFilter && window.currentStaffFilter !== 'ALL') ? ('รายชื่อตำแหน่ง_' + window.currentStaffFilter) : 'รายชื่อตำแหน่งทั้งหมด';
             const fileName = filterName + "_" + new Date().toISOString().split("T")[0];
 
-            // Use SheetJS (XLSX) if available for genuine .xlsx download
             if (typeof XLSX !== 'undefined') {
                 const ws = XLSX.utils.aoa_to_sheet(aoaData);
-                // Set column widths
-                const wscols = headers.map((h, idx) => ({ wch: Math.max(h.length * 2, idx === 18 ? 16 : 14) }));
-                ws['!cols'] = wscols;
+                ws['!cols'] = headers.map((h) => ({ wch: Math.max(h.length * 1.8, 14) }));
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, "รายชื่อตำแหน่ง");
                 XLSX.writeFile(wb, fileName + ".xlsx");
             } else {
-                // Fallback to UTF-8 CSV
                 let csvContent = "\uFEFF";
                 aoaData.forEach(row => {
                     const line = row.map(cell => {
@@ -2544,23 +2560,25 @@
 
             if (unoccupiedList.length === 0) return;
 
-            // 1. Sync to Position Movements (ความเคลื่อนไหวตำแหน่ง)
+            // 1. Sync to Position Movements
             let movementList = (typeof getMovementData === "function") ? getMovementData() : [];
             if (!Array.isArray(movementList)) movementList = [];
             const existingMovePos = new Set(movementList.map(m => String(m.posNo || '').trim()));
 
             let newMoveCount = 0;
-            unoccupiedList.forEach(item => {
+            const todayIso = new Date().toISOString().split("T")[0];
+            for (let i = 0; i < unoccupiedList.length; i++) {
+                const item = unoccupiedList[i];
                 const posNo = String(item.pos_no || '').trim();
                 if (!existingMovePos.has(posNo)) {
                     movementList.unshift({
-                        date: item.pers_startdate ? (typeof formatDateToThai === 'function' ? formatDateToThai(item.pers_startdate) : item.pers_startdate) : new Date().toISOString().split("T")[0],
+                        date: (item.pers_startdate && item.pers_startdate !== '-') ? formatDateToThai(item.pers_startdate) : todayIso,
                         posNo: posNo,
                         posName: item.pos_name || "-",
                         staffType: item.staff_type || "-",
-                        agencyName: item.agency_name || item.actual_name || "-",
-                        agencyPrefix: item.agency_prefix || item.actual_prefix || "-",
-                        district: item.agency_district || item.actual_district || "-",
+                        agencyName: (item.agency_name && item.agency_name !== '-') ? item.agency_name : (item.actual_name || "-"),
+                        agencyPrefix: (item.agency_prefix && item.agency_prefix !== '-') ? item.agency_prefix : (item.actual_prefix || "-"),
+                        district: (item.agency_district && item.agency_district !== '-') ? item.agency_district : (item.actual_district || "-"),
                         prefix: item.pers_title || "-",
                         fname: item.pers_fname || "-",
                         lname: item.pers_lname || "-",
@@ -2572,42 +2590,44 @@
                     existingMovePos.add(posNo);
                     newMoveCount++;
                 }
-            });
+            }
 
             if (newMoveCount > 0 && typeof setMovementData === "function") {
                 setMovementData(movementList);
-                if (typeof loadMovementHistory === "function") {
-                    loadMovementHistory();
-                }
+                if (typeof loadMovementHistory === "function") loadMovementHistory();
             }
 
-            // 2. Sync to Vacant Positions Table (การบริหารตำแหน่งว่าง)
+            // 2. Sync to Vacant Positions Table using DocumentFragment
             const vacantTbody = document.getElementById("vacant-table-body");
             if (vacantTbody) {
                 const existingVacantPos = new Set();
                 vacantTbody.querySelectorAll("tr").forEach(r => {
                     const pCell = r.querySelector("td:nth-child(5)");
-                    if (pCell) existingVacantPos.add(pCell.innerText.trim());
+                    if (pCell) existingVacantPos.add(pCell.textContent.trim());
                 });
 
+                const frag = document.createDocumentFragment();
                 let newVacantCount = 0;
-                unoccupiedList.forEach(item => {
+
+                for (let i = 0; i < unoccupiedList.length; i++) {
+                    const item = unoccupiedList[i];
                     const posNo = String(item.pos_no || '').trim();
                     if (!existingVacantPos.has(posNo)) {
-                        const prefix = item.agency_prefix || (item.agency_name && item.agency_name.includes("รพ.สต.") ? "รพ.สต." : (item.agency_name && item.agency_name.includes("รพท.") ? "รพท." : (item.agency_name && item.agency_name.includes("รพช.") ? "รพช." : "สสจ.")));
-                        const district = item.agency_district || item.actual_district || "-";
-                        const rpst = prefix === "รพ.สต." ? (item.agency_name || item.actual_name || "-") : "-";
+                        const rawName = (item.agency_name && item.agency_name !== '-') ? item.agency_name : (item.actual_name || '');
+                        const prefix = (item.agency_prefix && item.agency_prefix !== '-') ? item.agency_prefix : (rawName.includes("รพ.สต.") ? "รพ.สต." : (rawName.includes("รพท.") ? "รพท." : (rawName.includes("รพช.") ? "รพช." : "สสจ.")));
+                        const district = (item.agency_district && item.agency_district !== '-') ? item.agency_district : (item.actual_district || "-");
+                        const rpst = prefix === "รพ.สต." ? (rawName || "-") : "-";
                         const positionName = item.pos_name || "-";
                         const empType = item.staff_type || "-";
-                        const vacantDate = item.pers_startdate || new Date().toISOString().split("T")[0];
-                        const formattedDate = (typeof formatDateToThai === 'function') ? formatDateToThai(vacantDate) : vacantDate;
+                        const vacantDate = (item.pers_startdate && item.pers_startdate !== '-') ? item.pers_startdate : todayIso;
+                        const formattedDate = formatDateToThai(vacantDate);
                         const vacantDays = (typeof calculateVacantDuration === 'function') ? calculateVacantDuration(vacantDate) : "-";
 
                         const tr = document.createElement("tr");
                         tr.className = "hover:bg-gray-50 transition bg-amber-50/15";
                         tr.setAttribute("data-source", "staff-unoccupied-sync");
                         tr.setAttribute("data-pos-no", posNo);
-                        tr.setAttribute("data-opstatus", "อัตราว่าง");
+                        tr.setAttribute("data-opstatus", item.op_status && item.op_status !== '-' ? item.op_status : "อัตราว่าง");
                         tr.setAttribute("data-opresult", "-");
 
                         tr.innerHTML = `
@@ -2639,66 +2659,49 @@
                                 <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteVacantRow(this);"><i class="fas fa-trash"></i></button>
                             </td>
                         `;
-                        vacantTbody.appendChild(tr);
+                        frag.appendChild(tr);
                         existingVacantPos.add(posNo);
                         newVacantCount++;
                     }
-                });
+                }
 
                 if (newVacantCount > 0) {
+                    vacantTbody.appendChild(frag);
                     vacantTbody.querySelectorAll("tr").forEach((r, idx) => {
                         const c = r.querySelector("td:first-child");
-                        if (c) c.innerText = idx + 1;
+                        if (c) c.textContent = idx + 1;
                     });
                     if (typeof saveToLocalStorage === "function") saveToLocalStorage();
                     if (typeof updateAllVacantDaysInTable === "function") updateAllVacantDaysInTable();
-                    if (typeof renderVacantDashboard === "function") renderVacantDashboard();
                 }
             }
         }
 
         async function executeImportStaffRows(staffList) {
             try {
-                const tbody = document.getElementById('staff-moph-table-body');
-                if (!tbody) return;
+                window.allStaffData = staffList;
+                window.staffCurrentPage = 1;
 
                 // 1. Save directly to high-capacity IndexedDB
                 await StaffDB.saveStaff(staffList);
                 localStorage.setItem('local_db_updated_at', new Date().toISOString());
                 CloudSync.scheduleAutoPush();
-            localStorage.setItem('local_db_updated_at', new Date().toISOString());
-            CloudSync.scheduleAutoPush();
 
-                // Auto-sync any "ไม่มีคนครอง" positions to Vacant Management & Movements tabs
-                syncUnoccupiedStaffPositions(staffList);
-
-                // 2. Clear old heavy localStorage to keep clean
+                // 2. Clear legacy localStorage
                 const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
                 allTypes.forEach(t => {
                     try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
                 });
 
-                // 3. Render all rows to table smoothly using DocumentFragment
-                tbody.innerHTML = '';
-                const fragment = document.createDocumentFragment();
-                staffList.forEach(item => {
-                    const tr = document.createElement('tr');
-                    tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
-                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
-                        : 'hover:bg-gray-50 transition';
-                    tr.setAttribute('data-staff-type', item.staff_type);
-                    tr.setAttribute('data-pers-startdate', item.pers_startdate || "");
-                    tr.setAttribute('data-pers-graddate', item.pers_graddate || "");
-                    tr.setAttribute('data-lic-issue', item.lic_issue || "");
-                    tr.setAttribute('data-lic-expire', item.lic_expire || "");
-                    tr.innerHTML = renderStaffRowHtml(item);
-                    fragment.appendChild(tr);
-                });
-                tbody.appendChild(fragment);
+                // 3. Render current page instantaneously (100 rows max -> zero freeze!)
+                updateStaffFilterCounts();
+                filterStaffTableByType(window.currentStaffFilter || 'ALL');
 
-                updateStaffRowNumbers();
-                if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
-                if (typeof filterStaffTableByType === 'function') filterStaffTableByType(window.currentStaffFilter || 'ALL');
+                // 4. Background sync unoccupied positions & dashboard without blocking UI
+                setTimeout(() => {
+                    syncUnoccupiedStaffPositions(staffList);
+                    if (typeof renderVacantDashboard === 'function') renderVacantDashboard();
+                }, 50);
 
                 showCustomConfirm({
                     title: 'นำเข้าข้อมูลสำเร็จ!',
@@ -2780,28 +2783,29 @@
         function deleteStaffRow(btn) {
             const tr = btn.closest('tr');
             if (!tr) return;
-            const posCell = tr.querySelector('td:nth-child(1)');
-            const posNo = posCell ? posCell.innerText.trim().replace(/ใบประกอบฯ.*$/, '').trim() : '';
+            const idx = parseInt(tr.getAttribute('data-staff-idx'), 10);
+            const item = (!isNaN(idx) && window.allStaffData && window.allStaffData[idx]) ? window.allStaffData[idx] : null;
+            const posNo = item ? item.pos_no : '';
             const msg = posNo ? `ยืนยันการลบข้อมูลตำแหน่งเลขที่ "${posNo}" ออกจากระบบ?` : 'ยืนยันการลบข้อมูลตำแหน่งนี้ออกจากระบบ?';
 
             showCustomConfirm({
                 title: 'ยืนยันการลบข้อมูล?',
                 message: msg,
                 confirmText: 'ยืนยันลบ',
-                onConfirm: () => {
-                    tr.remove();
-                    updateStaffRowNumbers();
-                    saveStaffToStorage();
-                    if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
+                onConfirm: async () => {
+                    if (!isNaN(idx) && window.allStaffData && window.allStaffData[idx]) {
+                        window.allStaffData.splice(idx, 1);
+                    }
+                    await saveStaffToStorage();
+                    updateStaffFilterCounts();
+                    filterStaffTableByType(window.currentStaffFilter || 'ALL');
+                    if (typeof renderVacantDashboard === 'function') renderVacantDashboard();
                 }
             });
         }
 
-        
         function clearAllStaffData() {
-            const tbody = document.getElementById('staff-moph-table-body');
-            const rows = tbody ? tbody.querySelectorAll('tr:not(#staff-empty-filter-row)') : [];
-            const rowCount = Array.from(rows).filter(r => !r.innerText.includes('ยังไม่มีข้อมูล') && !r.innerText.includes('กำลังโหลด')).length;
+            const rowCount = Array.isArray(window.allStaffData) ? window.allStaffData.length : 0;
             
             showCustomConfirm({
                 title: 'ยืนยันล้างข้อมูลทั้งหมด?',
@@ -2809,6 +2813,9 @@
                 confirmText: 'ล้างข้อมูลทั้งหมด',
                 iconClass: 'fas fa-trash-alt',
                 onConfirm: async () => {
+                    window.allStaffData = [];
+                    window.filteredStaffData = [];
+                    window.staffCurrentPage = 1;
                     await StaffDB.clearStaff();
                     localStorage.setItem('local_db_updated_at', new Date().toISOString());
                     CloudSync.scheduleAutoPush();
@@ -2816,11 +2823,9 @@
                     allTypes.forEach(t => {
                         try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
                     });
-                    if (tbody) {
-                        tbody.innerHTML = '<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
-                    }
-                    if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
-                    if (typeof filterStaffTableByType === 'function') filterStaffTableByType('ALL');
+                    updateStaffFilterCounts();
+                    filterStaffTableByType('ALL');
+                    if (typeof renderVacantDashboard === 'function') renderVacantDashboard();
                 }
             });
         }
@@ -2883,62 +2888,61 @@
             toggleStaffModal();
         }
 
-        function saveStaffMoph() {
-            const tbody = document.getElementById("staff-moph-table-body");
-            const getVal = (id) => document.getElementById(id) ? document.getElementById(id).value : "";
+        async function saveStaffMoph() {
+            const getVal = (id) => document.getElementById(id) ? document.getElementById(id).value.trim() : "";
             
-            const pos_no = getVal("sm_pos_no");
-            const pos_status = getVal("sm_pos_status");
-            const op_status = getVal("sm_op_status");
+            const pos_no = getVal("sm_pos_no") || "-";
+            const pos_status = getVal("sm_pos_status") || "มีคนครอง";
+            const op_status = getVal("sm_op_status") || "-";
             const staff_type = getVal("sm_staff_type") || "พนักงานกระทรวงสาธารณสุข";
-            const duty_status = getVal("sm_duty_status");
+            const duty_status = getVal("sm_duty_status") || "-";
 
-            const actual_full_agency = getVal("sm_actual_full_agency");
-            const actual_district = getVal("sm_actual_district");
-            const actual_prefix = getVal("sm_actual_prefix");
-            const actual_name = getVal("sm_actual_name");
+            const actual_full_agency = getVal("sm_actual_full_agency") || "-";
+            const actual_district = getVal("sm_actual_district") || "-";
+            const actual_prefix = getVal("sm_actual_prefix") || "-";
+            const actual_name = getVal("sm_actual_name") || "-";
 
-            const j18_full_agency = getVal("sm_j18_full_agency");
-            const agency_district = getVal("sm_agency_district");
-            const agency_prefix = getVal("sm_agency_prefix");
-            const agency_name = getVal("sm_agency_name");
-            const agency_group = getVal("sm_agency_group");
-            const agency_internal = getVal("sm_agency_internal");
+            const j18_full_agency = getVal("sm_j18_full_agency") || "-";
+            const agency_district = getVal("sm_agency_district") || "-";
+            const agency_prefix = getVal("sm_agency_prefix") || "-";
+            const agency_name = getVal("sm_agency_name") || "-";
+            const agency_group = getVal("sm_agency_group") || "-";
+            const agency_internal = getVal("sm_agency_internal") || "-";
 
-            const pos_name = getVal("sm_pos_name");
-            const pers_title = getVal("sm_pers_title");
-            const pers_fname = getVal("sm_pers_fname");
-            const pers_lname = getVal("sm_pers_lname");
-            const pers_startdate = getVal("sm_pers_startdate");
+            const pos_name = getVal("sm_pos_name") || "-";
+            const pers_title = getVal("sm_pers_title") || "-";
+            const pers_fname = getVal("sm_pers_fname") || "-";
+            const pers_lname = getVal("sm_pers_lname") || "-";
+            const pers_startdate = getVal("sm_pers_startdate") || "-";
 
-            const pers_degree = getVal("sm_pers_degree");
-            const major = getVal("sm_major");
-            const pers_graddate = getVal("sm_pers_graddate");
+            const pers_degree = getVal("sm_pers_degree") || "-";
+            const major = getVal("sm_major") || "-";
+            const pers_graddate = getVal("sm_pers_graddate") || "-";
 
-            const lic_no = getVal("sm_lic_no");
-            const lic_name = getVal("sm_lic_name");
-            const lic_issue = getVal("sm_lic_issue");
-            const lic_expire = getVal("sm_lic_expire");
-            const lic_org = getVal("sm_lic_org");
+            const lic_no = getVal("sm_lic_no") || "-";
+            const lic_name = getVal("sm_lic_name") || "-";
+            const lic_issue = getVal("sm_lic_issue") || "-";
+            const lic_expire = getVal("sm_lic_expire") || "-";
+            const lic_org = getVal("sm_lic_org") || "-";
 
             const isUnoccupiedChoice = pos_status === "ไม่มีคนครอง";
-            const occupantFullName = [pers_title, pers_fname, pers_lname].filter(Boolean).join(" ");
+            const occupantFullName = [pers_title, pers_fname, pers_lname].filter(x => x && x !== "-").join(" ");
             
             if (isUnoccupiedChoice) {
                 let moveDetail = 'ปรับเปลี่ยนสถานะตำแหน่งเป็น "ไม่มีคนครอง"';
                 if (occupantFullName) {
                     moveDetail = `พ้นจากตำแหน่ง: ${occupantFullName}`;
-                    if (pers_degree) moveDetail += ` วุฒิ: ${pers_degree}`;
-                    if (major) moveDetail += ` (${major})`;
+                    if (pers_degree && pers_degree !== "-") moveDetail += ` วุฒิ: ${pers_degree}`;
+                    if (major && major !== "-") moveDetail += ` (${major})`;
                 }
                 if (typeof logPositionMovement === "function") {
                     logPositionMovement({
                         date: new Date().toISOString().split("T")[0],
-                        posNo: pos_no || "-",
-                        posName: pos_name || "-",
-                        staffType: staff_type || "-",
-                        agencyName: agency_name || actual_name || "-",
-                        district: agency_district || actual_district || "-",
+                        posNo: pos_no,
+                        posName: pos_name,
+                        staffType: staff_type,
+                        agencyName: agency_name !== "-" ? agency_name : actual_name,
+                        district: agency_district !== "-" ? agency_district : actual_district,
                         movementType: "เปลี่ยนสถานะเป็นตำแหน่งว่าง",
                         details: moveDetail,
                         orderNo: "-"
@@ -2955,55 +2959,35 @@
                 lic_no, lic_name, lic_issue, lic_expire, lic_org
             };
 
-            const trHtml = renderStaffRowHtml(itemObj);
+            if (!Array.isArray(window.allStaffData)) window.allStaffData = [];
 
-            let tr;
-            if (editingStaffRow) {
-                tr = editingStaffRow;
-                tr.className = isUnoccupiedChoice ? "hover:bg-amber-50/40 bg-amber-50/15 transition" : "hover:bg-gray-50 transition";
-                tr.innerHTML = trHtml;
+            if (window.editingStaffIndex !== null && window.editingStaffIndex !== undefined && window.allStaffData[window.editingStaffIndex]) {
+                window.allStaffData[window.editingStaffIndex] = itemObj;
             } else {
-                if (tbody.innerHTML.includes("กำลังโหลดข้อมูล...") || tbody.innerHTML.includes("ยังไม่มีข้อมูล")) {
-                    tbody.innerHTML = "";
-                }
-                tr = document.createElement("tr");
-                tr.className = isUnoccupiedChoice ? "hover:bg-amber-50/40 bg-amber-50/15 transition" : "hover:bg-gray-50 transition";
-                tr.innerHTML = trHtml;
-                tbody.appendChild(tr);
+                window.allStaffData.unshift(itemObj);
+                window.staffCurrentPage = 1;
             }
             
-            tr.setAttribute("data-staff-type", staff_type);
-            tr.setAttribute("data-pers-startdate", pers_startdate);
-            tr.setAttribute("data-pers-graddate", pers_graddate);
-            tr.setAttribute("data-lic-issue", lic_issue);
-            tr.setAttribute("data-lic-expire", lic_expire);
-            
-            updateStaffRowNumbers();
-            saveStaffToStorage();
+            await saveStaffToStorage();
             if (isUnoccupiedChoice) {
                 syncUnoccupiedStaffPositions([itemObj]);
             }
-            if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
-            if (typeof filterStaffTableByType === 'function') filterStaffTableByType(window.currentStaffFilter || 'ALL');
+            updateStaffFilterCounts();
+            filterStaffTableByType(window.currentStaffFilter || 'ALL');
+            if (typeof renderVacantDashboard === 'function') renderVacantDashboard();
             toggleStaffModal();
         }
         
-        function updateStaffRowNumbers() {
-            const tbody = document.getElementById('staff-moph-table-body');
-            if (!tbody) return;
-            const rows = tbody.querySelectorAll('tr');
-            let count = 1;
-            rows.forEach(row => {
-                if (row.id === 'staff-empty-filter-row' || row.style.display === 'none') return;
-                const td = row.querySelector('.sm-row-num');
-                if (td) td.innerText = count++;
-            });
-        }
+        function updateStaffRowNumbers() {}
 
         function editStaffMoph(btn) {
             const tr = btn.closest("tr");
-            editingStaffRow = tr;
-            const tds = tr.querySelectorAll("td");
+            if (!tr) return;
+            const idx = parseInt(tr.getAttribute("data-staff-idx"), 10);
+            if (isNaN(idx) || !window.allStaffData || !window.allStaffData[idx]) return;
+
+            window.editingStaffIndex = idx;
+            const item = window.allStaffData[idx];
             
             const setVal = (id, val) => {
                 const el = document.getElementById(id);
@@ -3013,13 +2997,11 @@
                 }
             };
 
-            const getCell = (idx) => (tds[idx] ? tds[idx].innerText.trim() : "");
-            
-            setVal("sm_pos_no", getCell(0).replace(/ใบประกอบฯ.*$/, '').trim());
-            setVal("sm_pos_status", getCell(1).includes("ไม่มีคนครอง") ? "ไม่มีคนครอง" : "มีคนครอง");
-            setVal("sm_op_status", getCell(2));
+            setVal("sm_pos_no", item.pos_no);
+            setVal("sm_pos_status", (item.pos_status || "").includes("ไม่มีคนครอง") ? "ไม่มีคนครอง" : "มีคนครอง");
+            setVal("sm_op_status", item.op_status);
 
-            const rawStaffType = tr.getAttribute("data-staff-type") || getCell(3);
+            const rawStaffType = item.staff_type || "พนักงานกระทรวงสาธารณสุข";
             const staffTypeSelect = document.getElementById("sm_staff_type");
             if (staffTypeSelect) {
                 let matched = false;
@@ -3033,23 +3015,23 @@
                 if (!matched) staffTypeSelect.value = rawStaffType;
             }
 
-            setVal("sm_duty_status", getCell(4));
-            setVal("sm_actual_full_agency", getCell(5));
-            setVal("sm_actual_district", getCell(6));
-            setVal("sm_actual_prefix", getCell(7));
-            setVal("sm_actual_name", getCell(8));
+            setVal("sm_duty_status", item.duty_status);
+            setVal("sm_actual_full_agency", item.actual_full_agency);
+            setVal("sm_actual_district", item.actual_district);
+            setVal("sm_actual_prefix", item.actual_prefix);
+            setVal("sm_actual_name", item.actual_name);
 
-            setVal("sm_j18_full_agency", getCell(9));
-            setVal("sm_agency_district", getCell(10));
-            setVal("sm_agency_prefix", getCell(11));
-            setVal("sm_agency_name", getCell(12));
-            setVal("sm_agency_group", getCell(13));
-            setVal("sm_agency_internal", getCell(14));
+            setVal("sm_j18_full_agency", item.j18_full_agency);
+            setVal("sm_agency_district", item.agency_district);
+            setVal("sm_agency_prefix", item.agency_prefix);
+            setVal("sm_agency_name", item.agency_name);
+            setVal("sm_agency_group", item.agency_group);
+            setVal("sm_agency_internal", item.agency_internal);
 
-            setVal("sm_pos_name", getCell(15));
-            setVal("sm_pers_title", getCell(16));
-            setVal("sm_pers_fname", getCell(17));
-            setVal("sm_pers_lname", getCell(18));
+            setVal("sm_pos_name", item.pos_name);
+            setVal("sm_pers_title", item.pers_title);
+            setVal("sm_pers_fname", item.pers_fname);
+            setVal("sm_pers_lname", item.pers_lname);
 
             const setDateVal = (id, val) => {
                 const el = document.getElementById(id);
@@ -3058,16 +3040,16 @@
                 el.value = formatDateToThai(val);
             };
 
-            setDateVal("sm_pers_startdate", tr.getAttribute("data-pers-startdate") || getCell(19));
-            setVal("sm_pers_degree", getCell(20));
-            setVal("sm_major", getCell(21));
-            setDateVal("sm_pers_graddate", tr.getAttribute("data-pers-graddate") || getCell(22));
+            setDateVal("sm_pers_startdate", item.pers_startdate);
+            setVal("sm_pers_degree", item.pers_degree);
+            setVal("sm_major", item.major);
+            setDateVal("sm_pers_graddate", item.pers_graddate);
 
-            setVal("sm_lic_no", getCell(23));
-            setVal("sm_lic_name", getCell(24));
-            setDateVal("sm_lic_issue", tr.getAttribute("data-lic-issue") || getCell(25));
-            setDateVal("sm_lic_expire", tr.getAttribute("data-lic-expire") || getCell(26));
-            setVal("sm_lic_org", getCell(27));
+            setVal("sm_lic_no", item.lic_no);
+            setVal("sm_lic_name", item.lic_name);
+            setDateVal("sm_lic_issue", item.lic_issue);
+            setDateVal("sm_lic_expire", item.lic_expire);
+            setVal("sm_lic_org", item.lic_org);
 
             const modalTitle = document.querySelector('#staffModal h3.text-xl');
             if (modalTitle) {
@@ -3496,95 +3478,32 @@
             }
         }
 
+        // ======================= HIGH-SPEED IN-MEMORY DATA & PAGINATION ENGINE =======================
+        window.allStaffData = [];
+        window.filteredStaffData = [];
+        window.currentStaffFilter = 'ALL';
+        window.staffCurrentPage = 1;
+        window.staffPageSize = 100;
+        window.staffTotalPages = 1;
+        let staffSearchDebounceTimer = null;
+
         async function renderStaffListToDom(staffList) {
-            const tbody = document.getElementById('staff-moph-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = '';
-            const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
-
-            if (staffList && staffList.length > 0) {
-                syncUnoccupiedStaffPositions(staffList);
-                const fragment = document.createDocumentFragment();
-                staffList.forEach(item => {
-                    const pNo = String(item.pos_no || '').trim();
-                    if (pNo && vacantMap[pNo] !== undefined) {
-                        item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                        if (vacantMap[pNo]) item.op_status = vacantMap[pNo];
-                    }
-                    const tr = document.createElement('tr');
-                    tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
-                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
-                        : 'hover:bg-gray-50 transition';
-                    tr.setAttribute("data-staff-type", item.staff_type || 'พนักงานกระทรวงสาธารณสุข');
-                    tr.setAttribute("data-pers-startdate", item.pers_startdate || "");
-                    tr.setAttribute("data-pers-graddate", item.pers_graddate || "");
-                    tr.setAttribute("data-lic-issue", item.lic_issue || "");
-                    tr.setAttribute("data-lic-expire", item.lic_expire || "");
-                    tr.innerHTML = renderStaffRowHtml(item);
-                    fragment.appendChild(tr);
-                });
-                tbody.appendChild(fragment);
-            } else {
-                tbody.innerHTML = '<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
-            }
-
-            updateStaffRowNumbers();
+            window.allStaffData = Array.isArray(staffList) ? staffList : [];
+            window.staffCurrentPage = 1;
             updateStaffFilterCounts();
             filterStaffTableByType(window.currentStaffFilter || 'ALL');
+            setTimeout(() => {
+                if (window.allStaffData.length > 0) {
+                    syncUnoccupiedStaffPositions(window.allStaffData);
+                }
+            }, 60);
         }
 
         async function saveStaffToStorage() {
-            const tbody = document.getElementById('staff-moph-table-body');
-            if (!tbody) return;
-            
-            const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => 
-                r.id !== 'staff-empty-filter-row' && 
-                !r.innerText.includes('กำลังโหลด') && 
-                !r.innerText.includes('ยังไม่มีข้อมูล')
-            );
-            
-            const staffList = rows.map(r => {
-                const getC = (idx) => (r.children[idx] ? r.children[idx].innerText.trim() : '');
-                const rawPos = getC(0).replace(/ใบประกอบฯ.*$/, '').trim();
-                return {
-                    pos_no: rawPos,
-                    pos_status: getC(1),
-                    op_status: getC(2),
-                    staff_type: r.getAttribute('data-staff-type') || getC(3),
-                    duty_status: getC(4),
-                    actual_full_agency: getC(5),
-                    actual_district: getC(6),
-                    actual_prefix: getC(7),
-                    actual_name: getC(8),
-                    j18_full_agency: getC(9),
-                    agency_district: getC(10),
-                    agency_prefix: getC(11),
-                    agency_name: getC(12),
-                    agency_group: getC(13),
-                    agency_internal: getC(14),
-                    pos_name: getC(15),
-                    pers_title: getC(16),
-                    pers_fname: getC(17),
-                    pers_lname: getC(18),
-                    pers_startdate: r.getAttribute('data-pers-startdate') || getC(19),
-                    pers_degree: getC(20),
-                    major: getC(21),
-                    pers_graddate: r.getAttribute('data-pers-graddate') || getC(22),
-                    lic_no: getC(23),
-                    lic_name: getC(24),
-                    lic_issue: r.getAttribute('data-lic-issue') || getC(25),
-                    lic_expire: r.getAttribute('data-lic-expire') || getC(26),
-                    lic_org: getC(27)
-                };
-            });
-
+            const staffList = Array.isArray(window.allStaffData) ? window.allStaffData : [];
             await StaffDB.saveStaff(staffList);
-
-            const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
-            allTypes.forEach(t => {
-                try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
-            });
-
+            localStorage.setItem('local_db_updated_at', new Date().toISOString());
+            CloudSync.scheduleAutoPush();
             if (typeof updateStaffFilterCounts === 'function') {
                 updateStaffFilterCounts();
             }
@@ -3618,7 +3537,7 @@
             return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-300">${type}</span>`;
         }
 
-                function getLicenseExpiryAlert(licExpireStr) {
+        function getLicenseExpiryAlert(licExpireStr) {
             if (!licExpireStr || licExpireStr === '-' || licExpireStr === '') return '';
             const parsed = (typeof parseDashDate === 'function') ? parseDashDate(licExpireStr) : null;
             if (!parsed || !parsed.fullDate) return '';
@@ -3629,14 +3548,14 @@
             const diffDays = Math.ceil((expireDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
             
             if (diffDays < 0) {
-                return `<span title="ใบประกอบฯ หมดอายุแล้ว (${typeof formatDateToThai === 'function' ? formatDateToThai(licExpireStr) : licExpireStr})" class="ml-1.5 inline-flex items-center text-rose-500 hover:text-rose-700 cursor-help animate-pulse"><i class="fas fa-exclamation-triangle text-xs"></i></span>`;
+                return `<span title="ใบประกอบฯ หมดอายุแล้ว (${typeof formatDateToThai === 'function' ? formatDateToThai(licExpireStr) : licExpireStr})" class="ml-1.5 inline-flex items-center text-rose-500 hover:text-rose-700 cursor-help"><i class="fas fa-exclamation-triangle text-xs"></i></span>`;
             } else if (diffDays <= 90) {
-                return `<span title="ใบประกอบฯ จะหมดอายุในอีก ${diffDays} วัน (${typeof formatDateToThai === 'function' ? formatDateToThai(licExpireStr) : licExpireStr})" class="ml-1.5 inline-flex items-center text-amber-500 hover:text-amber-600 cursor-help animate-bounce"><i class="fas fa-bell text-xs"></i></span>`;
+                return `<span title="ใบประกอบฯ จะหมดอายุในอีก ${diffDays} วัน (${typeof formatDateToThai === 'function' ? formatDateToThai(licExpireStr) : licExpireStr})" class="ml-1.5 inline-flex items-center text-amber-500 hover:text-amber-600 cursor-help"><i class="fas fa-bell text-xs"></i></span>`;
             }
             return '';
         }
 
-function renderStaffRowHtml(item) {
+        function renderStaffRowHtml(item) {
             const isUnoccupiedChoice = (item.pos_status || '').trim() === 'ไม่มีคนครอง';
             const posStatusHtml = isUnoccupiedChoice 
                 ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 border border-red-200 shadow-sm"><i class="fas fa-user-slash mr-1"></i>ไม่มีคนครอง</span>'
@@ -3680,39 +3599,36 @@ function renderStaffRowHtml(item) {
             `;
         }
 
-        window.currentStaffFilter = 'ALL';
-
-        function filterStaffTableByType(type) {
+        function filterStaffTableByType(type, keepPage = false) {
             window.currentStaffFilter = type || 'ALL';
-            const tbody = document.getElementById('staff-moph-table-body');
-            if (!tbody) return;
+            if (!keepPage) window.staffCurrentPage = 1;
 
-            // Update dropdown value if changed externally
             const selectEl = document.getElementById('staff-type-filter');
             if (selectEl && selectEl.value !== window.currentStaffFilter) {
                 selectEl.value = window.currentStaffFilter;
             }
 
-            // Update page & table titles
             const titleEl = document.getElementById('page-title');
             const tableTitle = document.querySelector('#tab-staff-moph h3.font-bold');
+            const staffTabEl = document.getElementById('tab-staff-moph');
+            const isStaffTabActive = staffTabEl && staffTabEl.classList.contains('active');
             if (window.currentStaffFilter === 'ALL') {
-                if (titleEl) titleEl.innerText = 'ตำแหน่งทั้งหมด';
+                if (titleEl && isStaffTabActive) titleEl.innerText = 'ตำแหน่งทั้งหมด';
                 if (tableTitle) tableTitle.textContent = 'รายชื่อตำแหน่งทั้งหมด';
             } else {
-                if (titleEl) titleEl.innerText = 'ตำแหน่งทั้งหมด - ' + window.currentStaffFilter;
+                if (titleEl && isStaffTabActive) titleEl.innerText = 'ตำแหน่งทั้งหมด - ' + window.currentStaffFilter;
                 if (tableTitle) tableTitle.textContent = 'รายชื่อ' + window.currentStaffFilter + 'ทั้งหมด';
             }
 
-            // Filter rows
             const searchTerm = (document.getElementById('staff-search-input')?.value || '').toLowerCase().trim();
-            const rows = tbody.querySelectorAll('tr');
-            let visibleCount = 0;
+            const allList = Array.isArray(window.allStaffData) ? window.allStaffData : [];
+            const matched = [];
 
-            rows.forEach(r => {
-                if (r.children.length < 5 || r.id === 'staff-empty-filter-row') return;
-                const rType = r.getAttribute('data-staff-type') || (r.children[3] ? r.children[3].innerText.trim() : '');
-                
+            for (let i = 0; i < allList.length; i++) {
+                const item = allList[i];
+                item._origIdx = i;
+                const rType = item.staff_type || '';
+
                 let typeMatch = (window.currentStaffFilter === 'ALL');
                 if (!typeMatch) {
                     if (window.currentStaffFilter === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา') {
@@ -3721,56 +3637,120 @@ function renderStaffRowHtml(item) {
                         typeMatch = (rType === window.currentStaffFilter);
                     }
                 }
+                if (!typeMatch) continue;
 
-                let textMatch = true;
                 if (searchTerm) {
-                    textMatch = r.innerText.toLowerCase().includes(searchTerm);
+                    if (!item._searchStr) {
+                        item._searchStr = [
+                            item.pos_no, item.pos_status, item.op_status, item.staff_type, item.duty_status,
+                            item.actual_full_agency, item.actual_district, item.actual_name,
+                            item.j18_full_agency, item.agency_district, item.agency_name, item.agency_group,
+                            item.pos_name, item.pers_fname, item.pers_lname, item.lic_no
+                        ].join(' ').toLowerCase();
+                    }
+                    if (!item._searchStr.includes(searchTerm)) continue;
                 }
 
-                if (typeMatch && textMatch) {
-                    r.style.display = '';
-                    visibleCount++;
-                } else {
-                    r.style.display = 'none';
-                }
-            });
+                matched.push(item);
+            }
+
+            window.filteredStaffData = matched;
+            const visibleCount = matched.length;
 
             // Update count badge
             const badge = document.getElementById('staff-type-count-badge');
             if (badge) {
                 if (window.currentStaffFilter === 'ALL') {
-                    badge.innerHTML = `<i class="fas fa-list-ul text-[10px]"></i> แสดงทั้งหมด (${visibleCount} รายการ)`;
+                    badge.innerHTML = `<i class="fas fa-list-ul text-[10px]"></i> แสดงทั้งหมด (${visibleCount.toLocaleString()} รายการ)`;
                     badge.className = 'px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1';
                 } else {
-                    badge.innerHTML = `<i class="fas fa-check-circle text-[10px]"></i> แสดง ${window.currentStaffFilter} (${visibleCount} รายการ)`;
+                    badge.innerHTML = `<i class="fas fa-check-circle text-[10px]"></i> แสดง ${window.currentStaffFilter} (${visibleCount.toLocaleString()} รายการ)`;
                     badge.className = 'px-2.5 py-1 text-xs font-medium rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1';
                 }
             }
 
-            // If zero visible, show friendly message row
-            let emptyMsgRow = document.getElementById('staff-empty-filter-row');
-            if (visibleCount === 0 && rows.length > 0) {
-                if (!emptyMsgRow) {
-                    emptyMsgRow = document.createElement('tr');
-                    emptyMsgRow.id = 'staff-empty-filter-row';
-                    emptyMsgRow.innerHTML = `<td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-search text-3xl mb-2 text-gray-300 block"></i>ไม่พบข้อมูล${window.currentStaffFilter === 'ALL' ? '' : 'ประเภท ' + window.currentStaffFilter} ในระบบ</td>`;
-                    tbody.appendChild(emptyMsgRow);
-                } else {
-                    emptyMsgRow.style.display = '';
+            renderCurrentStaffPage();
+        }
+
+        function renderCurrentStaffPage() {
+            const tbody = document.getElementById('staff-moph-table-body');
+            if (!tbody) return;
+
+            const list = Array.isArray(window.filteredStaffData) ? window.filteredStaffData : [];
+            const totalItems = list.length;
+            const pageSize = window.staffPageSize || 100;
+            const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+            window.staffTotalPages = totalPages;
+
+            if (window.staffCurrentPage > totalPages) window.staffCurrentPage = totalPages;
+            if (window.staffCurrentPage < 1) window.staffCurrentPage = 1;
+
+            const startIdx = (window.staffCurrentPage - 1) * pageSize;
+            const endIdx = Math.min(startIdx + pageSize, totalItems);
+            const pageSlice = list.slice(startIdx, endIdx);
+
+            if (totalItems === 0) {
+                const hasAnyData = Array.isArray(window.allStaffData) && window.allStaffData.length > 0;
+                tbody.innerHTML = hasAnyData
+                    ? `<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-search text-3xl mb-2 text-gray-300 block"></i>ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</td></tr>`
+                    : `<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>`;
+            } else {
+                const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
+                const htmlChunks = new Array(pageSlice.length);
+                for (let i = 0; i < pageSlice.length; i++) {
+                    const item = pageSlice[i];
+                    const pNo = String(item.pos_no || '').trim();
+                    if (pNo && vacantMap[pNo] !== undefined) {
+                        item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
+                        if (vacantMap[pNo]) item.op_status = vacantMap[pNo];
+                    }
+                    const rowCls = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
+                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
+                        : 'hover:bg-gray-50 transition';
+                    htmlChunks[i] = `<tr class="${rowCls}" data-staff-idx="${item._origIdx}" data-staff-type="${item.staff_type || ''}">${renderStaffRowHtml(item)}</tr>`;
                 }
-            } else if (emptyMsgRow) {
-                emptyMsgRow.style.display = 'none';
+                tbody.innerHTML = htmlChunks.join('');
             }
 
-            updateStaffRowNumbers();
+            // Update Pagination Controls UI
+            const infoEl = document.getElementById('staff-page-info');
+            const indEl = document.getElementById('staff-page-indicator');
+            const btnFirst = document.getElementById('btn-page-first');
+            const btnPrev = document.getElementById('btn-page-prev');
+            const btnNext = document.getElementById('btn-page-next');
+            const btnLast = document.getElementById('btn-page-last');
+
+            if (infoEl) {
+                infoEl.innerText = totalItems === 0
+                    ? 'แสดง 0 รายการ'
+                    : `แสดง ${(startIdx + 1).toLocaleString()} - ${endIdx.toLocaleString()} จากทั้งหมด ${totalItems.toLocaleString()} รายการ`;
+            }
+            if (indEl) indEl.innerText = `หน้า ${window.staffCurrentPage} / ${totalPages}`;
+            if (btnFirst) btnFirst.disabled = (window.staffCurrentPage <= 1);
+            if (btnPrev) btnPrev.disabled = (window.staffCurrentPage <= 1);
+            if (btnNext) btnNext.disabled = (window.staffCurrentPage >= totalPages);
+            if (btnLast) btnLast.disabled = (window.staffCurrentPage >= totalPages);
+        }
+
+        function goToStaffPage(page) {
+            const target = Math.max(1, Math.min(page, window.staffTotalPages || 1));
+            if (target === window.staffCurrentPage) return;
+            window.staffCurrentPage = target;
+            renderCurrentStaffPage();
+            const tableContainer = document.querySelector('#tab-staff-moph .overflow-y-auto');
+            if (tableContainer) tableContainer.scrollTop = 0;
+        }
+
+        function changeStaffPageSize(size) {
+            window.staffPageSize = parseInt(size, 10) || 100;
+            window.staffCurrentPage = 1;
+            renderCurrentStaffPage();
         }
 
         function updateStaffFilterCounts() {
-            const tbody = document.getElementById('staff-moph-table-body');
-            if (!tbody) return;
-            const rows = tbody.querySelectorAll('tr');
+            const allList = Array.isArray(window.allStaffData) ? window.allStaffData : [];
             const counts = {
-                'ALL': 0,
+                'ALL': allList.length,
                 'พนักงานราชการ': 0,
                 'ลูกจ้างประจำ': 0,
                 'พนักงานกระทรวงสาธารณสุข': 0,
@@ -3778,145 +3758,56 @@ function renderStaffRowHtml(item) {
                 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา': 0
             };
 
-            rows.forEach(r => {
-                if (r.id === 'staff-empty-filter-row' || r.children.length < 5) return;
-                const rType = r.getAttribute('data-staff-type') || (r.children[3] ? r.children[3].innerText.trim() : '');
-                counts['ALL']++;
+            for (let i = 0; i < allList.length; i++) {
+                const rType = allList[i].staff_type || '';
                 if (counts[rType] !== undefined) {
                     counts[rType]++;
                 } else if (rType.includes('รายวัน') || rType.includes('จ้างเหมา')) {
                     counts['ลูกจ้างชั่วคราวรายวัน/จ้างเหมา']++;
                 }
-            });
+            }
 
             const sel = document.getElementById('staff-type-filter');
             if (sel) {
                 for (let opt of sel.options) {
                     const v = opt.value;
                     if (v === 'ALL') {
-                        opt.textContent = `ทั้งหมด (แสดงทุกประเภทการจ้าง - ${counts.ALL} ตำแหน่ง)`;
+                        opt.textContent = `ทั้งหมด (แสดงทุกประเภทการจ้าง - ${counts.ALL.toLocaleString()} ตำแหน่ง)`;
                     } else if (v === 'พนักงานราชการ') {
-                        opt.textContent = `🟡 พนักงานราชการ (${counts['พนักงานราชการ']} ตำแหน่ง)`;
+                        opt.textContent = `🟡 พนักงานราชการ (${counts['พนักงานราชการ'].toLocaleString()} ตำแหน่ง)`;
                     } else if (v === 'ลูกจ้างประจำ') {
-                        opt.textContent = `🟠 ลูกจ้างประจำ (${counts['ลูกจ้างประจำ']} ตำแหน่ง)`;
+                        opt.textContent = `🟠 ลูกจ้างประจำ (${counts['ลูกจ้างประจำ'].toLocaleString()} ตำแหน่ง)`;
                     } else if (v === 'พนักงานกระทรวงสาธารณสุข') {
-                        opt.textContent = `🟢 พนักงานกระทรวงสาธารณสุข (${counts['พนักงานกระทรวงสาธารณสุข']} ตำแหน่ง)`;
+                        opt.textContent = `🟢 พนักงานกระทรวงสาธารณสุข (${counts['พนักงานกระทรวงสาธารณสุข'].toLocaleString()} ตำแหน่ง)`;
                     } else if (v === 'ลูกจ้างชั่วคราว (รายเดือน)') {
-                        opt.textContent = `🔵 ลูกจ้างชั่วคราว (รายเดือน) (${counts['ลูกจ้างชั่วคราว (รายเดือน)']} ตำแหน่ง)`;
+                        opt.textContent = `🔵 ลูกจ้างชั่วคราว (รายเดือน) (${counts['ลูกจ้างชั่วคราว (รายเดือน)'].toLocaleString()} ตำแหน่ง)`;
                     } else if (v === 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา') {
-                        opt.textContent = `🟣 ลูกจ้างรายวัน/จ้างเหมา (${counts['ลูกจ้างชั่วคราวรายวัน/จ้างเหมา']} ตำแหน่ง)`;
+                        opt.textContent = `🟣 ลูกจ้างรายวัน/จ้างเหมา (${counts['ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'].toLocaleString()} ตำแหน่ง)`;
                     }
                 }
             }
         }
 
         function handleStaffSearch(val) {
-            filterStaffTableByType(window.currentStaffFilter || 'ALL');
+            if (staffSearchDebounceTimer) clearTimeout(staffSearchDebounceTimer);
+            staffSearchDebounceTimer = setTimeout(() => {
+                filterStaffTableByType(window.currentStaffFilter || 'ALL', false);
+            }, 150);
         }
 
         async function loadStaffFromStorage() {
-            const tbody = document.getElementById('staff-moph-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = '';
-            
-            const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
-            let totalRowsCount = 0;
-
-            // 1. Try loading from high-capacity IndexedDB
             let staffList = await StaffDB.getStaff();
+            if (!Array.isArray(staffList)) staffList = [];
+            window.allStaffData = staffList;
 
-            // 2. Fallback to legacy localStorage if IndexedDB is empty
-            if (!staffList || staffList.length === 0) {
-                const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
-                let legacyList = [];
-                allTypes.forEach(type => {
-                    const savedData = localStorage.getItem('staff_data_' + type);
-                    if (savedData && savedData.includes('text-center') && !savedData.includes('ยังไม่มีข้อมูล')) {
-                        const temp = document.createElement('tbody');
-                        temp.innerHTML = savedData;
-                        temp.querySelectorAll('tr').forEach(r => {
-                            if (!r.getAttribute('data-staff-type')) r.setAttribute('data-staff-type', type);
-                            const getC = (idx) => (r.children[idx] ? r.children[idx].innerText.trim() : '');
-                            legacyList.push({
-                                pos_no: getC(1).replace(/ใบประกอบฯ.*$/, '').trim(),
-                                pos_status: getC(2),
-                                agency_district: getC(3),
-                                agency_prefix: getC(4),
-                                agency_name: getC(5),
-                                agency_group: getC(6),
-                                agency_internal: getC(7),
-                                actual_district: getC(8),
-                                actual_prefix: getC(9),
-                                actual_name: getC(10),
-                                pos_name: getC(11),
-                                pos_type: getC(12),
-                                pos_level: getC(13),
-                                staff_type: r.getAttribute('data-staff-type') || type,
-                                pers_title: getC(15),
-                                pers_fname: getC(16),
-                                pers_lname: getC(17),
-                                pers_idcard: getC(18),
-                                duty_status: getC(19),
-                                pers_startdate: r.getAttribute('data-pers-startdate') || getC(20),
-                                pers_degree: getC(21),
-                                major: getC(22),
-                                specialist_cert: getC(23),
-                                institution: getC(24),
-                                pers_graddate: r.getAttribute('data-pers-graddate') || getC(25),
-                                pers_gpa: getC(26),
-                                lic_no: getC(27),
-                                lic_name: getC(28),
-                                lic_issue: r.getAttribute('data-lic-issue') || getC(29),
-                                lic_expire: r.getAttribute('data-lic-expire') || getC(30),
-                                lic_org: getC(31)
-                            });
-                        });
-                    }
-                });
-                if (legacyList.length > 0) {
-                    staffList = legacyList;
-                    await StaffDB.saveStaff(legacyList);
-                    allTypes.forEach(t => { try { localStorage.removeItem('staff_data_' + t); } catch(e) {} });
-                }
-            }
-
-            // Auto-sync any "ไม่มีคนครอง" positions to Vacant Management & Movements tabs
-            if (staffList && staffList.length > 0) {
-                syncUnoccupiedStaffPositions(staffList);
-            }
-
-            // 3. Render rows using DocumentFragment
-            if (staffList && staffList.length > 0) {
-                const fragment = document.createDocumentFragment();
-                staffList.forEach(item => {
-                    const pNo = String(item.pos_no || '').trim();
-                    if (pNo && vacantMap[pNo] !== undefined) {
-                        item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                        if (vacantMap[pNo]) item.op_status = vacantMap[pNo];
-                    }
-                    const tr = document.createElement('tr');
-                    tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
-                        ? 'hover:bg-amber-50/40 bg-amber-50/15 transition'
-                        : 'hover:bg-gray-50 transition';
-                    tr.setAttribute("data-staff-type", item.staff_type || 'พนักงานกระทรวงสาธารณสุข');
-                    tr.setAttribute("data-pers-startdate", item.pers_startdate || "");
-                    tr.setAttribute("data-pers-graddate", item.pers_graddate || "");
-                    tr.setAttribute("data-lic-issue", item.lic_issue || "");
-                    tr.setAttribute("data-lic-expire", item.lic_expire || "");
-                    tr.innerHTML = renderStaffRowHtml(item);
-                    fragment.appendChild(tr);
-                    totalRowsCount++;
-                });
-                tbody.appendChild(fragment);
-            }
-
-            if (totalRowsCount === 0) {
-                tbody.innerHTML = '<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
-            }
-
-            updateStaffRowNumbers();
             updateStaffFilterCounts();
             filterStaffTableByType(window.currentStaffFilter || 'ALL');
+
+            if (staffList.length > 0) {
+                setTimeout(() => {
+                    syncUnoccupiedStaffPositions(staffList);
+                }, 80);
+            }
         }
         
         function formatDateToThai(dateStr) {
@@ -4297,52 +4188,18 @@ function renderStaffRowHtml(item) {
 
         // --- Helper Data Loaders ---
         function getDashAllStaffRecords() {
-            let records = [];
+            const allList = Array.isArray(window.allStaffData) ? window.allStaffData : [];
             const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
-            const liveTbody = document.getElementById('staff-moph-table-body');
+            const records = new Array(allList.length);
 
-            if (liveTbody) {
-                liveTbody.querySelectorAll('tr').forEach(r => {
-                    if (r.id === 'staff-empty-filter-row') return;
-                    const tds = r.querySelectorAll('td');
-                    if (tds.length >= 28) {
-                        const posNo = tds[0].innerText.trim().replace(/ใบประกอบฯ.*$/, '').trim();
-                        let posStatus = tds[1].innerText.includes('ไม่มีคนครอง') ? 'ไม่มีคนครอง' : 'มีคนครอง';
-                        if (posNo && vacantMap[posNo] !== undefined) {
-                            posStatus = (vacantMap[posNo] === 'บันทึกในระบบ HROPS' || vacantMap[posNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                        }
-                        records.push({
-                            pos_no: posNo,
-                            pos_status: posStatus,
-                            op_status: tds[2].innerText.trim(),
-                            staff_type: r.getAttribute('data-staff-type') || tds[3].innerText.trim(),
-                            duty_status: tds[4].innerText.trim(),
-                            actual_full_agency: tds[5].innerText.trim(),
-                            actual_district: tds[6].innerText.trim(),
-                            actual_prefix: tds[7].innerText.trim(),
-                            actual_name: tds[8].innerText.trim(),
-                            j18_full_agency: tds[9].innerText.trim(),
-                            agency_district: tds[10].innerText.trim(),
-                            agency_prefix: tds[11].innerText.trim(),
-                            agency_name: tds[12].innerText.trim(),
-                            agency_group: tds[13].innerText.trim(),
-                            agency_internal: tds[14].innerText.trim(),
-                            pos_name: tds[15].innerText.trim(),
-                            pers_title: tds[16].innerText.trim(),
-                            pers_fname: tds[17].innerText.trim(),
-                            pers_lname: tds[18].innerText.trim(),
-                            pers_startdate: r.getAttribute('data-pers-startdate') || tds[19].innerText.trim(),
-                            pers_degree: tds[20].innerText.trim(),
-                            major: tds[21].innerText.trim(),
-                            pers_graddate: r.getAttribute('data-pers-graddate') || tds[22].innerText.trim(),
-                            lic_no: tds[23].innerText.trim(),
-                            lic_name: tds[24].innerText.trim(),
-                            lic_issue: r.getAttribute('data-lic-issue') || tds[25].innerText.trim(),
-                            lic_expire: r.getAttribute('data-lic-expire') || tds[26].innerText.trim(),
-                            lic_org: tds[27].innerText.trim()
-                        });
-                    }
-                });
+            for (let i = 0; i < allList.length; i++) {
+                const item = allList[i];
+                const posNo = String(item.pos_no || '').trim();
+                let posStatus = (item.pos_status || '').includes('ไม่มีคนครอง') ? 'ไม่มีคนครอง' : 'มีคนครอง';
+                if (posNo && vacantMap[posNo] !== undefined) {
+                    posStatus = (vacantMap[posNo] === 'บันทึกในระบบ HROPS' || vacantMap[posNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
+                }
+                records[i] = Object.assign({}, item, { pos_status: posStatus });
             }
             return records;
         }
