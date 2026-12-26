@@ -1259,33 +1259,29 @@
                               <table class="w-full text-sm text-left whitespace-nowrap">
                                   <thead class="text-xs text-gray-700 uppercase bg-gray-100 sticky top-0 z-10">
                                        <tr>
-                                           <th class="px-3 py-3 border-b border-r text-center">ลำดับ</th>
                                            <th class="px-3 py-3 border-b border-r text-center">ตำแหน่งเลขที่</th>
                                            <th class="px-3 py-3 border-b border-r text-center">สถานะตำแหน่ง</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">การดำเนินงาน</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">ประเภทเจ้าหน้าที่</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">สถานะการปฏิบัติราชการปัจจุบัน</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">หน่วยงานตามปฏิบัติจริง</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">อำเภอตามปฏิบัติ</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">คำนำหน้าหน่วยงานตามปฏิบัติ</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">หน่วยงานตามปฏิบัติ</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">หน่วยงานตาม จ.18</th>
                                            <th class="px-3 py-3 border-b border-r text-center">อำเภอ จ.18</th>
                                            <th class="px-3 py-3 border-b border-r text-center">คำนำหน้าหน่วยงาน จ.18</th>
                                            <th class="px-3 py-3 border-b border-r text-center">หน่วยงาน จ.18</th>
                                            <th class="px-3 py-3 border-b border-r text-center">กลุ่มงาน จ.18</th>
                                            <th class="px-3 py-3 border-b border-r text-center">หน่วยงานภายใน จ.18</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">อำเภอ (จริง)</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">คำนำหน้าหน่วยงาน (จริง)</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">หน่วยงาน (จริง)</th>
                                            <th class="px-3 py-3 border-b border-r text-center">ตำแหน่งสายงาน</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">ประเภทตำแหน่ง</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">ระดับ</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">ประเภทเจ้าหน้าที่</th>
                                            <th class="px-3 py-3 border-b border-r text-center">คำนำหน้า</th>
                                            <th class="px-3 py-3 border-b border-r text-center">ชื่อ</th>
                                            <th class="px-3 py-3 border-b border-r text-center">นามสกุล</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">เลขประจำตัวประชาชน</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">สถานะการปฏิบัติราชการปัจจุบัน</th>
                                            <th class="px-3 py-3 border-b border-r text-center">วัน เดือน ปี ที่บรรจุ</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">วุฒิการศึกษาสูงสุด</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">สาขาวิชาเอกของวุฒิสูงสุด</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">สาขาวุฒิบัตรความเชี่ยวชาญของวุฒิสูงสุด</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">สถาบันการศึกษาของวุฒิสูงสุด</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">วันที่สำเร็จการศึกษาของวุฒิสูงสุด</th>
-                                           <th class="px-3 py-3 border-b border-r text-center">เกรดเฉลี่ย</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">วุฒิการศึกษาในตำแหน่ง</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">สาขาวิชาเอกของวุฒิในตำแหน่ง</th>
+                                           <th class="px-3 py-3 border-b border-r text-center">วันที่สำเร็จการศึกษาของวุฒิในตำแหน่ง</th>
                                            <th class="px-3 py-3 border-b border-r text-center">เลขใบประกอบ</th>
                                            <th class="px-3 py-3 border-b border-r text-center">ใบประกอบ</th>
                                            <th class="px-3 py-3 border-b border-r text-center">วันออกใบประกอบ</th>
@@ -1295,44 +1291,7 @@
                                        </tr>
                                    </thead>
                                   <tbody id="staff-moph-table-body">
-                                      <!-- Dummy Row --> <tr class="hover:bg-gray-50 transition">
-                                           <td class="text-center sm-row-num">1</td>
-                                           <td class="text-center">98765</td>
-                                           <td class="text-center">มีคนครอง</td>
-                                           <td class="text-center">เมือง</td>
-                                           <td class="text-center">รพ.สต.</td>
-                                           <td class="text-center">บ้านหนอง</td>
-                                           <td class="text-center">บริการ</td>
-                                           <td class="text-center">พยาบาล</td>
-                                           <td class="text-center">เมือง</td>
-                                           <td class="text-center">รพ.สต.</td>
-                                           <td class="text-center">บ้านหนอง</td>
-                                           <td class="text-center">พยาบาลวิชาชีพ</td>
-                                           <td class="text-center">วิชาการ</td>
-                                           <td class="text-center">ปฏิบัติการ</td>
-                                           <td class="text-center">พนักงานกระทรวงสาธารณสุข</td>
-                                           <td class="text-center">นางสาว</td>
-                                           <td class="text-center">สมหญิง</td>
-                                           <td class="text-center">ใจดี</td>
-                                           <td class="text-center">1234567890123</td>
-                                           <td class="text-center">ปฏิบัติราชการ</td>
-                                           <td class="text-center">01/01/2565</td>
-                                           <td class="text-center">ปริญญาตรี</td>
-                                           <td class="text-center">พยาบาลศาสตร์</td>
-                                           <td class="text-center">-</td>
-                                           <td class="text-center">มหาวิทยาลัยมหิดล</td>
-                                           <td class="text-center">01/05/2564</td>
-                                           <td class="text-center">3.50</td>
-                                           <td class="text-center">998877</td>
-                                           <td class="text-center">พยาบาลและการผดุงครรภ์</td>
-                                           <td class="text-center">01/06/2564</td>
-                                           <td class="text-center">01/06/2569</td>
-                                           <td class="text-center">สภาการพยาบาล</td>
-                                           <td class="text-center sticky right-0 bg-white shadow-sm border-l border-gray-200">
-                                               <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
-                                               <button type="button" class="text-red-500 hover:text-red-700" onclick="this.closest('tr').remove()"><i class="fas fa-trash"></i></button>
-                                           </td>
-                                       </tr>
+                                      <tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>
                                   </tbody>
                               </table>
                           </div>
@@ -1990,41 +1949,29 @@
                 }
             }
 
-            // 3. Update in LocalStorage
-            const savedHtml = localStorage.getItem('staff_data_' + type);
-            if (savedHtml) {
-                const tmp = document.createElement('tbody');
-                tmp.innerHTML = savedHtml;
-                let updated = false;
-                tmp.querySelectorAll('tr').forEach(r => {
-                    const pCell = r.querySelector('td:nth-child(2)');
-                    if (pCell && pCell.innerText.trim() === cleanPosNo) {
-                        const statusCell = r.querySelector('td:nth-child(3)');
-                        if (statusCell) {
-                            statusCell.innerHTML = statusBadgeHtml;
-                        }
-                        r.className = rowClass;
-                        updated = true;
-                    }
-                });
-                if (updated) {
-                    localStorage.setItem('staff_data_' + type, tmp.innerHTML);
-                }
-            }
-
             // 4. Update live DOM table row if staff table is currently rendered
             const liveTbody = document.getElementById('staff-moph-table-body');
             if (liveTbody) {
+                let domChanged = false;
                 liveTbody.querySelectorAll('tr').forEach(r => {
-                    const pCell = r.querySelector('td:nth-child(2)');
-                    if (pCell && pCell.innerText.trim() === cleanPosNo) {
-                        const statusCell = r.querySelector('td:nth-child(3)');
+                    const pCell = r.querySelector('td:nth-child(1)');
+                    const rowPosNo = pCell ? pCell.innerText.trim().replace(/ใบประกอบฯ.*$/, '').trim() : '';
+                    if (rowPosNo === cleanPosNo) {
+                        const statusCell = r.querySelector('td:nth-child(2)');
                         if (statusCell) {
                             statusCell.innerHTML = statusBadgeHtml;
                         }
+                        const opCell = r.querySelector('td:nth-child(3)');
+                        if (opCell && opStatusVal) {
+                            opCell.innerText = opStatusVal;
+                        }
                         r.className = rowClass;
+                        domChanged = true;
                     }
                 });
+                if (domChanged && typeof saveStaffToStorage === 'function') {
+                    saveStaffToStorage();
+                }
             }
         }
 
@@ -2543,55 +2490,10 @@
             }
         }
 
-async function executeImportStaffRows(validRows) {
+        async function executeImportStaffRows(staffList) {
             try {
                 const tbody = document.getElementById('staff-moph-table-body');
                 if (!tbody) return;
-                
-                const safeGet = (row, index) => {
-                    if (row[index] === undefined || row[index] === null) return '-';
-                    return String(row[index]).trim() || '-';
-                };
-
-                const staffList = validRows.map(row => {
-                    let rowStaffType = safeGet(row, 14);
-                    if (!rowStaffType || rowStaffType === '-') {
-                        rowStaffType = (window.currentStaffFilter && window.currentStaffFilter !== 'ALL') ? window.currentStaffFilter : 'พนักงานกระทรวงสาธารณสุข';
-                    }
-                    return {
-                        pos_no: safeGet(row, 1),
-                        pos_status: safeGet(row, 2),
-                        agency_district: safeGet(row, 3),
-                        agency_prefix: safeGet(row, 4),
-                        agency_name: safeGet(row, 5),
-                        agency_group: safeGet(row, 6),
-                        agency_internal: safeGet(row, 7),
-                        actual_district: safeGet(row, 8),
-                        actual_prefix: safeGet(row, 9),
-                        actual_name: safeGet(row, 10),
-                        pos_name: safeGet(row, 11),
-                        pos_type: safeGet(row, 12),
-                        pos_level: safeGet(row, 13),
-                        staff_type: rowStaffType,
-                        pers_title: safeGet(row, 15),
-                        pers_fname: safeGet(row, 16),
-                        pers_lname: safeGet(row, 17),
-                        pers_idcard: safeGet(row, 18),
-                        duty_status: safeGet(row, 19),
-                        pers_startdate: safeGet(row, 20),
-                        pers_degree: safeGet(row, 21),
-                        major: safeGet(row, 22),
-                        specialist_cert: safeGet(row, 23),
-                        institution: safeGet(row, 24),
-                        pers_graddate: safeGet(row, 25),
-                        pers_gpa: safeGet(row, 26),
-                        lic_no: safeGet(row, 27),
-                        lic_name: safeGet(row, 28),
-                        lic_issue: safeGet(row, 29),
-                        lic_expire: safeGet(row, 30),
-                        lic_org: safeGet(row, 31)
-                    };
-                });
 
                 // 1. Save directly to high-capacity IndexedDB
                 await StaffDB.saveStaff(staffList);
@@ -2605,7 +2507,7 @@ async function executeImportStaffRows(validRows) {
                     try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
                 });
 
-                // 3. Render all rows to table smoothly using DocumentFragment (blazing fast)
+                // 3. Render all rows to table smoothly using DocumentFragment
                 tbody.innerHTML = '';
                 const fragment = document.createDocumentFragment();
                 staffList.forEach(item => {
@@ -2627,7 +2529,6 @@ async function executeImportStaffRows(validRows) {
                 if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
                 if (typeof filterStaffTableByType === 'function') filterStaffTableByType(window.currentStaffFilter || 'ALL');
 
-                // Centered modal success notification
                 showCustomConfirm({
                     title: 'นำเข้าข้อมูลสำเร็จ!',
                     message: `นำเข้าข้อมูลสู่ระบบเรียบร้อยแล้ว จำนวน ${staffList.length.toLocaleString()} รายการ`,
@@ -2708,7 +2609,7 @@ async function executeImportStaffRows(validRows) {
         function deleteStaffRow(btn) {
             const tr = btn.closest('tr');
             if (!tr) return;
-            const posCell = tr.querySelector('td:nth-child(2)');
+            const posCell = tr.querySelector('td:nth-child(1)');
             const posNo = posCell ? posCell.innerText.trim().replace(/ใบประกอบฯ.*$/, '').trim() : '';
             const msg = posNo ? `ยืนยันการลบข้อมูลตำแหน่งเลขที่ "${posNo}" ออกจากระบบ?` : 'ยืนยันการลบข้อมูลตำแหน่งนี้ออกจากระบบ?';
 
@@ -2743,7 +2644,7 @@ async function executeImportStaffRows(validRows) {
                         try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
                     });
                     if (tbody) {
-                        tbody.innerHTML = '<tr><td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
+                        tbody.innerHTML = '<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
                     }
                     if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
                     if (typeof filterStaffTableByType === 'function') filterStaffTableByType('ALL');
@@ -2815,32 +2716,31 @@ async function executeImportStaffRows(validRows) {
             
             const pos_no = getVal("sm_pos_no");
             const pos_status = getVal("sm_pos_status");
+            const op_status = getVal("sm_op_status");
+            const staff_type = getVal("sm_staff_type") || "พนักงานกระทรวงสาธารณสุข";
+            const duty_status = getVal("sm_duty_status");
+
+            const actual_full_agency = getVal("sm_actual_full_agency");
+            const actual_district = getVal("sm_actual_district");
+            const actual_prefix = getVal("sm_actual_prefix");
+            const actual_name = getVal("sm_actual_name");
+
+            const j18_full_agency = getVal("sm_j18_full_agency");
             const agency_district = getVal("sm_agency_district");
             const agency_prefix = getVal("sm_agency_prefix");
             const agency_name = getVal("sm_agency_name");
             const agency_group = getVal("sm_agency_group");
             const agency_internal = getVal("sm_agency_internal");
-            const actual_district = getVal("sm_actual_district");
-            const actual_prefix = getVal("sm_actual_prefix");
-            const actual_name = getVal("sm_actual_name");
-            const pos_name = getVal("sm_pos_name");
-            const pos_type = getVal("sm_pos_type");
-            const pos_level = getVal("sm_pos_level");
-            const staff_type = getVal("sm_staff_type") || "พนักงานกระทรวงสาธารณสุข";
 
+            const pos_name = getVal("sm_pos_name");
             const pers_title = getVal("sm_pers_title");
             const pers_fname = getVal("sm_pers_fname");
             const pers_lname = getVal("sm_pers_lname");
-            const pers_idcard = getVal("sm_pers_idcard");
-            const duty_status = getVal("sm_duty_status");
             const pers_startdate = getVal("sm_pers_startdate");
 
             const pers_degree = getVal("sm_pers_degree");
             const major = getVal("sm_major");
-            const specialist_cert = getVal("sm_specialist_cert");
-            const institution = getVal("sm_institution");
             const pers_graddate = getVal("sm_pers_graddate");
-            const pers_gpa = getVal("sm_pers_gpa");
 
             const lic_no = getVal("sm_lic_no");
             const lic_name = getVal("sm_lic_name");
@@ -2855,7 +2755,6 @@ async function executeImportStaffRows(validRows) {
                 let moveDetail = 'ปรับเปลี่ยนสถานะตำแหน่งเป็น "ไม่มีคนครอง"';
                 if (occupantFullName) {
                     moveDetail = `พ้นจากตำแหน่ง: ${occupantFullName}`;
-                    if (pers_idcard) moveDetail += ` (เลข ปชช. ${pers_idcard})`;
                     if (pers_degree) moveDetail += ` วุฒิ: ${pers_degree}`;
                     if (major) moveDetail += ` (${major})`;
                 }
@@ -2874,52 +2773,21 @@ async function executeImportStaffRows(validRows) {
                 }
             }
 
-            const posStatusHtml = isUnoccupiedChoice 
-                ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 border border-red-200 shadow-sm"><i class="fas fa-user-slash mr-1"></i>ไม่มีคนครอง</span>'
-                : '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 border border-green-200"><i class="fas fa-user-check mr-1"></i>มีคนครอง</span>';
+            const itemObj = {
+                pos_no, pos_status, op_status, staff_type, duty_status,
+                actual_full_agency, actual_district, actual_prefix, actual_name,
+                j18_full_agency, agency_district, agency_prefix, agency_name, agency_group, agency_internal,
+                pos_name, pers_title, pers_fname, pers_lname, pers_startdate,
+                pers_degree, major, pers_graddate,
+                lic_no, lic_name, lic_issue, lic_expire, lic_org
+            };
 
-            const trHtml = `
-                <td class="text-center sm-row-num"></td>
-                <td class="text-center font-semibold text-moph">${pos_no || "-"}${getLicenseExpiryAlert(lic_expire)}</td>
-                <td class="text-center">${posStatusHtml}</td>
-                <td class="text-center">${agency_district || "-"}</td>
-                <td class="text-center">${agency_prefix || "-"}</td>
-                <td class="text-center">${agency_name || "-"}</td>
-                <td class="text-center">${agency_group || "-"}</td>
-                <td class="text-center">${agency_internal || "-"}</td>
-                <td class="text-center">${actual_district || "-"}</td>
-                <td class="text-center">${actual_prefix || "-"}</td>
-                <td class="text-center">${actual_name || "-"}</td>
-                <td class="text-center">${pos_name || "-"}</td>
-                <td class="text-center">${pos_type || "-"}</td>
-                <td class="text-center">${pos_level || "-"}</td>
-                <td class="text-center font-semibold">${typeof getStaffTypeBadge === 'function' ? getStaffTypeBadge(staff_type) : staff_type}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (pers_title || "-")}</td>
-                <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (pers_fname || "-")}</td>
-                <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (pers_lname || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (pers_idcard || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (duty_status || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (pers_startdate ? formatDateToThai(pers_startdate) : "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (pers_degree || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (major || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (specialist_cert || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (institution || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (pers_graddate ? formatDateToThai(pers_graddate) : "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (pers_gpa || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (lic_no || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (lic_name || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (lic_issue ? formatDateToThai(lic_issue) : "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (lic_expire ? formatDateToThai(lic_expire) : "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (lic_org || "-")}</td>
-                <td class="text-center sticky right-0 bg-white shadow-sm border-l border-gray-200">
-                    <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
-                    <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteStaffRow(this)"><i class="fas fa-trash"></i></button>
-                </td>
-            `;
+            const trHtml = renderStaffRowHtml(itemObj);
 
             let tr;
             if (editingStaffRow) {
                 tr = editingStaffRow;
+                tr.className = isUnoccupiedChoice ? "hover:bg-amber-50/40 bg-amber-50/15 transition" : "hover:bg-gray-50 transition";
                 tr.innerHTML = trHtml;
             } else {
                 if (tbody.innerHTML.includes("กำลังโหลดข้อมูล...") || tbody.innerHTML.includes("ยังไม่มีข้อมูล")) {
@@ -2939,6 +2807,9 @@ async function executeImportStaffRows(validRows) {
             
             updateStaffRowNumbers();
             saveStaffToStorage();
+            if (isUnoccupiedChoice) {
+                syncUnoccupiedStaffPositions([itemObj]);
+            }
             if (typeof updateStaffFilterCounts === 'function') updateStaffFilterCounts();
             if (typeof filterStaffTableByType === 'function') filterStaffTableByType(window.currentStaffFilter || 'ALL');
             toggleStaffModal();
@@ -2968,23 +2839,14 @@ async function executeImportStaffRows(validRows) {
                     else el.value = val;
                 }
             };
-            
-            setVal("sm_pos_no", tds[1].innerText.trim());
-            setVal("sm_pos_status", tds[2].innerText.trim());
-            setVal("sm_agency_district", tds[3].innerText.trim());
-            setVal("sm_agency_prefix", tds[4].innerText.trim());
-            setVal("sm_agency_name", tds[5].innerText.trim());
-            setVal("sm_agency_group", tds[6].innerText.trim());
-            setVal("sm_agency_internal", tds[7].innerText.trim());
-            setVal("sm_actual_district", tds[8].innerText.trim());
-            setVal("sm_actual_prefix", tds[9].innerText.trim());
-            setVal("sm_actual_name", tds[10].innerText.trim());
-            setVal("sm_pos_name", tds[11].innerText.trim());
-            setVal("sm_pos_type", tds[12].innerText.trim());
-            setVal("sm_pos_level", tds[13].innerText.trim());
 
-            // Set staff type dropdown
-            const rawStaffType = tr.getAttribute("data-staff-type") || tds[14].innerText.trim();
+            const getCell = (idx) => (tds[idx] ? tds[idx].innerText.trim() : "");
+            
+            setVal("sm_pos_no", getCell(0).replace(/ใบประกอบฯ.*$/, '').trim());
+            setVal("sm_pos_status", getCell(1).includes("ไม่มีคนครอง") ? "ไม่มีคนครอง" : "มีคนครอง");
+            setVal("sm_op_status", getCell(2));
+
+            const rawStaffType = tr.getAttribute("data-staff-type") || getCell(3);
             const staffTypeSelect = document.getElementById("sm_staff_type");
             if (staffTypeSelect) {
                 let matched = false;
@@ -2997,11 +2859,25 @@ async function executeImportStaffRows(validRows) {
                 }
                 if (!matched) staffTypeSelect.value = rawStaffType;
             }
-            
-            setVal("sm_pers_title", tds[15].innerText.trim());
-            setVal("sm_pers_fname", tds[16].innerText.trim());
-            setVal("sm_pers_lname", tds[17].innerText.trim());
-            setVal("sm_pers_idcard", tds[18].innerText.trim());
+
+            setVal("sm_duty_status", getCell(4));
+            setVal("sm_actual_full_agency", getCell(5));
+            setVal("sm_actual_district", getCell(6));
+            setVal("sm_actual_prefix", getCell(7));
+            setVal("sm_actual_name", getCell(8));
+
+            setVal("sm_j18_full_agency", getCell(9));
+            setVal("sm_agency_district", getCell(10));
+            setVal("sm_agency_prefix", getCell(11));
+            setVal("sm_agency_name", getCell(12));
+            setVal("sm_agency_group", getCell(13));
+            setVal("sm_agency_internal", getCell(14));
+
+            setVal("sm_pos_name", getCell(15));
+            setVal("sm_pers_title", getCell(16));
+            setVal("sm_pers_fname", getCell(17));
+            setVal("sm_pers_lname", getCell(18));
+
             const setDateVal = (id, val) => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -3009,21 +2885,16 @@ async function executeImportStaffRows(validRows) {
                 el.value = formatDateToThai(val);
             };
 
-            setVal("sm_duty_status", tds[19].innerText.trim());
-            setDateVal("sm_pers_startdate", tr.getAttribute("data-pers-startdate") || tds[20].innerText.trim());
+            setDateVal("sm_pers_startdate", tr.getAttribute("data-pers-startdate") || getCell(19));
+            setVal("sm_pers_degree", getCell(20));
+            setVal("sm_major", getCell(21));
+            setDateVal("sm_pers_graddate", tr.getAttribute("data-pers-graddate") || getCell(22));
 
-            setVal("sm_pers_degree", tds[21].innerText.trim());
-            setVal("sm_major", tds[22].innerText.trim());
-            setVal("sm_specialist_cert", tds[23].innerText.trim());
-            setVal("sm_institution", tds[24].innerText.trim());
-            setDateVal("sm_pers_graddate", tr.getAttribute("data-pers-graddate") || tds[25].innerText.trim());
-            setVal("sm_pers_gpa", tds[26].innerText.trim());
-
-            setVal("sm_lic_no", tds[27].innerText.trim());
-            setVal("sm_lic_name", tds[28].innerText.trim());
-            setDateVal("sm_lic_issue", tr.getAttribute("data-lic-issue") || tds[29].innerText.trim());
-            setDateVal("sm_lic_expire", tr.getAttribute("data-lic-expire") || tds[30].innerText.trim());
-            setVal("sm_lic_org", tds[31].innerText.trim());
+            setVal("sm_lic_no", getCell(23));
+            setVal("sm_lic_name", getCell(24));
+            setDateVal("sm_lic_issue", tr.getAttribute("data-lic-issue") || getCell(25));
+            setDateVal("sm_lic_expire", tr.getAttribute("data-lic-expire") || getCell(26));
+            setVal("sm_lic_org", getCell(27));
 
             const modalTitle = document.querySelector('#staffModal h3.text-xl');
             if (modalTitle) {
@@ -3123,46 +2994,41 @@ async function saveStaffToStorage() {
             
             const staffList = rows.map(r => {
                 const getC = (idx) => (r.children[idx] ? r.children[idx].innerText.trim() : '');
-                const rawPos = getC(1).replace(/ใบประกอบฯ.*$/, '').trim();
+                const rawPos = getC(0).replace(/ใบประกอบฯ.*$/, '').trim();
                 return {
                     pos_no: rawPos,
-                    pos_status: getC(2),
-                    agency_district: getC(3),
-                    agency_prefix: getC(4),
-                    agency_name: getC(5),
-                    agency_group: getC(6),
-                    agency_internal: getC(7),
-                    actual_district: getC(8),
-                    actual_prefix: getC(9),
-                    actual_name: getC(10),
-                    pos_name: getC(11),
-                    pos_type: getC(12),
-                    pos_level: getC(13),
-                    staff_type: r.getAttribute('data-staff-type') || getC(14),
-                    pers_title: getC(15),
-                    pers_fname: getC(16),
-                    pers_lname: getC(17),
-                    pers_idcard: getC(18),
-                    duty_status: getC(19),
-                    pers_startdate: r.getAttribute('data-pers-startdate') || getC(20),
-                    pers_degree: getC(21),
-                    major: getC(22),
-                    specialist_cert: getC(23),
-                    institution: getC(24),
-                    pers_graddate: r.getAttribute('data-pers-graddate') || getC(25),
-                    pers_gpa: getC(26),
-                    lic_no: getC(27),
-                    lic_name: getC(28),
-                    lic_issue: r.getAttribute('data-lic-issue') || getC(29),
-                    lic_expire: r.getAttribute('data-lic-expire') || getC(30),
-                    lic_org: getC(31)
+                    pos_status: getC(1),
+                    op_status: getC(2),
+                    staff_type: r.getAttribute('data-staff-type') || getC(3),
+                    duty_status: getC(4),
+                    actual_full_agency: getC(5),
+                    actual_district: getC(6),
+                    actual_prefix: getC(7),
+                    actual_name: getC(8),
+                    j18_full_agency: getC(9),
+                    agency_district: getC(10),
+                    agency_prefix: getC(11),
+                    agency_name: getC(12),
+                    agency_group: getC(13),
+                    agency_internal: getC(14),
+                    pos_name: getC(15),
+                    pers_title: getC(16),
+                    pers_fname: getC(17),
+                    pers_lname: getC(18),
+                    pers_startdate: r.getAttribute('data-pers-startdate') || getC(19),
+                    pers_degree: getC(20),
+                    major: getC(21),
+                    pers_graddate: r.getAttribute('data-pers-graddate') || getC(22),
+                    lic_no: getC(23),
+                    lic_name: getC(24),
+                    lic_issue: r.getAttribute('data-lic-issue') || getC(25),
+                    lic_expire: r.getAttribute('data-lic-expire') || getC(26),
+                    lic_org: getC(27)
                 };
             });
 
-            // 1. Save to high-capacity IndexedDB (No 5MB limit)
             await StaffDB.saveStaff(staffList);
 
-            // 2. Clear heavy legacy HTML strings in localStorage to free browser space
             const allTypes = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
             allTypes.forEach(t => {
                 try { localStorage.removeItem('staff_data_' + t); } catch(e) {}
@@ -3228,38 +3094,34 @@ function renderStaffRowHtml(item) {
             const badgeHtml = getStaffTypeBadge(item.staff_type);
 
             return `
-                <td class="text-center sm-row-num"></td>
                 <td class="text-center font-semibold text-moph">${item.pos_no || "-"}${getLicenseExpiryAlert(item.lic_expire)}</td>
                 <td class="text-center">${posStatusHtml}</td>
+                <td class="text-center">${item.op_status || "-"}</td>
+                <td class="text-center font-semibold">${badgeHtml}</td>
+                <td class="text-center text-gray-600">${isUnoccupiedChoice ? "-" : (item.duty_status || "-")}</td>
+                <td class="text-center">${item.actual_full_agency || "-"}</td>
+                <td class="text-center">${item.actual_district || "-"}</td>
+                <td class="text-center">${item.actual_prefix || "-"}</td>
+                <td class="text-center">${item.actual_name || "-"}</td>
+                <td class="text-center">${item.j18_full_agency || "-"}</td>
                 <td class="text-center">${item.agency_district || "-"}</td>
                 <td class="text-center">${item.agency_prefix || "-"}</td>
                 <td class="text-center">${item.agency_name || "-"}</td>
                 <td class="text-center">${item.agency_group || "-"}</td>
                 <td class="text-center">${item.agency_internal || "-"}</td>
-                <td class="text-center">${item.actual_district || "-"}</td>
-                <td class="text-center">${item.actual_prefix || "-"}</td>
-                <td class="text-center">${item.actual_name || "-"}</td>
                 <td class="text-center">${item.pos_name || "-"}</td>
-                <td class="text-center">${item.pos_type || "-"}</td>
-                <td class="text-center">${item.pos_level || "-"}</td>
-                <td class="text-center font-semibold">${badgeHtml}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.pers_title || "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.pers_title || "-")}</td>
                 <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (item.pers_fname || "-")}</td>
                 <td class="text-center font-medium ${isUnoccupiedChoice ? "text-gray-400" : "text-gray-800"}">${isUnoccupiedChoice ? "-" : (item.pers_lname || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.pers_idcard || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.duty_status || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.pers_startdate ? formatDateToThai(item.pers_startdate) : "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.pers_degree || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.major || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.specialist_cert || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.institution || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.pers_graddate ? formatDateToThai(item.pers_graddate) : "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.pers_gpa || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.lic_no || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.lic_name || "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.lic_issue ? formatDateToThai(item.lic_issue) : "-")}</td>
-                <td class="text-center text-gray-400">${isUnoccupiedChoice ? "-" : (item.lic_expire ? formatDateToThai(item.lic_expire) : "-")}</td>
-                <td class="text-center text-gray-400">${item.lic_org || "-"}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.pers_startdate && item.pers_startdate !== "-" ? formatDateToThai(item.pers_startdate) : "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.pers_degree || "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.major || "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.pers_graddate && item.pers_graddate !== "-" ? formatDateToThai(item.pers_graddate) : "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.lic_no || "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.lic_name || "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.lic_issue && item.lic_issue !== "-" ? formatDateToThai(item.lic_issue) : "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.lic_expire && item.lic_expire !== "-" ? formatDateToThai(item.lic_expire) : "-")}</td>
+                <td class="text-center text-gray-500">${isUnoccupiedChoice ? "-" : (item.lic_org || "-")}</td>
                 <td class="text-center sticky right-0 bg-white shadow-sm border-l border-gray-200">
                     <button type="button" class="text-blue-500 hover:text-blue-700 mr-2" onclick="editStaffMoph(this)"><i class="fas fa-edit"></i></button>
                     <button type="button" class="text-red-500 hover:text-red-700" onclick="deleteStaffRow(this)"><i class="fas fa-trash"></i></button>
@@ -3297,8 +3159,8 @@ function renderStaffRowHtml(item) {
             let visibleCount = 0;
 
             rows.forEach(r => {
-                if (r.children.length < 15 || r.id === 'staff-empty-filter-row') return;
-                const rType = r.getAttribute('data-staff-type') || (r.children[14] ? r.children[14].innerText.trim() : '');
+                if (r.children.length < 5 || r.id === 'staff-empty-filter-row') return;
+                const rType = r.getAttribute('data-staff-type') || (r.children[3] ? r.children[3].innerText.trim() : '');
                 
                 let typeMatch = (window.currentStaffFilter === 'ALL');
                 if (!typeMatch) {
@@ -3340,7 +3202,7 @@ function renderStaffRowHtml(item) {
                 if (!emptyMsgRow) {
                     emptyMsgRow = document.createElement('tr');
                     emptyMsgRow.id = 'staff-empty-filter-row';
-                    emptyMsgRow.innerHTML = `<td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-search text-3xl mb-2 text-gray-300 block"></i>ไม่พบข้อมูล${window.currentStaffFilter === 'ALL' ? '' : 'ประเภท ' + window.currentStaffFilter} ในระบบ</td>`;
+                    emptyMsgRow.innerHTML = `<td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-search text-3xl mb-2 text-gray-300 block"></i>ไม่พบข้อมูล${window.currentStaffFilter === 'ALL' ? '' : 'ประเภท ' + window.currentStaffFilter} ในระบบ</td>`;
                     tbody.appendChild(emptyMsgRow);
                 } else {
                     emptyMsgRow.style.display = '';
@@ -3366,8 +3228,8 @@ function renderStaffRowHtml(item) {
             };
 
             rows.forEach(r => {
-                if (r.id === 'staff-empty-filter-row' || r.children.length < 15) return;
-                const rType = r.getAttribute('data-staff-type') || (r.children[14] ? r.children[14].innerText.trim() : '');
+                if (r.id === 'staff-empty-filter-row' || r.children.length < 5) return;
+                const rType = r.getAttribute('data-staff-type') || (r.children[3] ? r.children[3].innerText.trim() : '');
                 counts['ALL']++;
                 if (counts[rType] !== undefined) {
                     counts[rType]++;
@@ -3479,6 +3341,7 @@ function renderStaffRowHtml(item) {
                     const pNo = String(item.pos_no || '').trim();
                     if (pNo && vacantMap[pNo] !== undefined) {
                         item.pos_status = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
+                        if (vacantMap[pNo]) item.op_status = vacantMap[pNo];
                     }
                     const tr = document.createElement('tr');
                     tr.className = ((item.pos_status || '').trim() === 'ไม่มีคนครอง')
@@ -3497,7 +3360,7 @@ function renderStaffRowHtml(item) {
             }
 
             if (totalRowsCount === 0) {
-                tbody.innerHTML = '<tr><td colspan="33" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="29" class="text-center py-10 text-gray-400 font-medium"><i class="fas fa-inbox text-3xl mb-2 text-gray-300 block"></i>ยังไม่มีข้อมูลตำแหน่งในระบบ</td></tr>';
             }
 
             updateStaffRowNumbers();
@@ -3883,65 +3746,53 @@ function renderStaffRowHtml(item) {
 
         // --- Helper Data Loaders ---
         function getDashAllStaffRecords() {
-            const types = ['พนักงานกระทรวงสาธารณสุข', 'พนักงานราชการ', 'ลูกจ้างชั่วคราว (รายเดือน)', 'ลูกจ้างประจำ', 'ลูกจ้างชั่วคราวรายวัน/จ้างเหมา'];
             let records = [];
             const vacantMap = (typeof getVacantOperationStatusMap === 'function') ? getVacantOperationStatusMap() : {};
+            const liveTbody = document.getElementById('staff-moph-table-body');
 
-            types.forEach(t => {
-                const saved = localStorage.getItem('staff_data_' + t);
-                if (saved && saved.includes('<tr') && !saved.includes('ยังไม่มีข้อมูล')) {
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString('<table><tbody>' + saved + '</tbody></table>', 'text/html');
-                    doc.querySelectorAll('tr').forEach(r => {
-                        const tds = r.querySelectorAll('td');
-                        if (tds.length >= 31) {
-                            const posNo = tds[1].innerText.trim();
-                            let posStatus = tds[2].innerText.includes('ไม่มีคนครอง') ? 'ไม่มีคนครอง' : 'มีคนครอง';
-                            if (posNo && vacantMap[posNo] !== undefined) {
-                                posStatus = (vacantMap[posNo] === 'บันทึกในระบบ HROPS' || vacantMap[posNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                            }
-                            records.push({
-                                pos_no: posNo,
-                                pos_status: posStatus,
-                                agency_district: tds[3].innerText.trim(),
-                                agency_prefix: tds[4].innerText.trim(),
-                                agency_name: tds[5].innerText.trim(),
-                                agency_group: tds[6].innerText.trim(),
-                                agency_internal: tds[7].innerText.trim(),
-                                actual_district: tds[8].innerText.trim(),
-                                actual_prefix: tds[9].innerText.trim(),
-                                actual_name: tds[10].innerText.trim(),
-                                pos_name: tds[11].innerText.trim(),
-                                pos_type: tds[12].innerText.trim(),
-                                pos_level: tds[13].innerText.trim(),
-                                staff_type: tds[14].innerText.trim() || t,
-                                pers_title: tds[15].innerText.trim(),
-                                pers_fname: tds[16].innerText.trim(),
-                                pers_lname: tds[17].innerText.trim(),
-                                pers_idcard: tds[18].innerText.trim(),
-                                duty_status: tds[19].innerText.trim(),
-                                pers_startdate: r.getAttribute('data-pers-startdate') || tds[20].innerText.trim(),
-                                pers_degree: tds[21].innerText.trim(),
-                                major: tds[22].innerText.trim(),
-                                lic_no: tds[27].innerText.trim(),
-                                lic_name: tds[28].innerText.trim(),
-                                lic_issue: r.getAttribute('data-lic-issue') || tds[29].innerText.trim(),
-                                lic_expire: r.getAttribute('data-lic-expire') || tds[30].innerText.trim(),
-                                lic_org: tds[31].innerText.trim()
-                            });
+            if (liveTbody) {
+                liveTbody.querySelectorAll('tr').forEach(r => {
+                    if (r.id === 'staff-empty-filter-row') return;
+                    const tds = r.querySelectorAll('td');
+                    if (tds.length >= 28) {
+                        const posNo = tds[0].innerText.trim().replace(/ใบประกอบฯ.*$/, '').trim();
+                        let posStatus = tds[1].innerText.includes('ไม่มีคนครอง') ? 'ไม่มีคนครอง' : 'มีคนครอง';
+                        if (posNo && vacantMap[posNo] !== undefined) {
+                            posStatus = (vacantMap[posNo] === 'บันทึกในระบบ HROPS' || vacantMap[posNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
                         }
-                    });
-                } else if (typeof defaultStaffData !== 'undefined' && defaultStaffData[t]) {
-                    defaultStaffData[t].forEach(item => {
-                        let posStatus = item.pos_status || 'มีคนครอง';
-                        const pNo = String(item.pos_no || '').trim();
-                        if (pNo && vacantMap[pNo] !== undefined) {
-                            posStatus = (vacantMap[pNo] === 'บันทึกในระบบ HROPS' || vacantMap[pNo] === 'บันทึกในระบบ HROPH') ? 'มีคนครอง' : 'ไม่มีคนครอง';
-                        }
-                        records.push(Object.assign({}, item, { staff_type: t, pos_status: posStatus }));
-                    });
-                }
-            });
+                        records.push({
+                            pos_no: posNo,
+                            pos_status: posStatus,
+                            op_status: tds[2].innerText.trim(),
+                            staff_type: r.getAttribute('data-staff-type') || tds[3].innerText.trim(),
+                            duty_status: tds[4].innerText.trim(),
+                            actual_full_agency: tds[5].innerText.trim(),
+                            actual_district: tds[6].innerText.trim(),
+                            actual_prefix: tds[7].innerText.trim(),
+                            actual_name: tds[8].innerText.trim(),
+                            j18_full_agency: tds[9].innerText.trim(),
+                            agency_district: tds[10].innerText.trim(),
+                            agency_prefix: tds[11].innerText.trim(),
+                            agency_name: tds[12].innerText.trim(),
+                            agency_group: tds[13].innerText.trim(),
+                            agency_internal: tds[14].innerText.trim(),
+                            pos_name: tds[15].innerText.trim(),
+                            pers_title: tds[16].innerText.trim(),
+                            pers_fname: tds[17].innerText.trim(),
+                            pers_lname: tds[18].innerText.trim(),
+                            pers_startdate: r.getAttribute('data-pers-startdate') || tds[19].innerText.trim(),
+                            pers_degree: tds[20].innerText.trim(),
+                            major: tds[21].innerText.trim(),
+                            pers_graddate: r.getAttribute('data-pers-graddate') || tds[22].innerText.trim(),
+                            lic_no: tds[23].innerText.trim(),
+                            lic_name: tds[24].innerText.trim(),
+                            lic_issue: r.getAttribute('data-lic-issue') || tds[25].innerText.trim(),
+                            lic_expire: r.getAttribute('data-lic-expire') || tds[26].innerText.trim(),
+                            lic_org: tds[27].innerText.trim()
+                        });
+                    }
+                });
+            }
             return records;
         }
 
