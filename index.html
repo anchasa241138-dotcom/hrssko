@@ -468,19 +468,19 @@
                             </div>
                         </div>
 
-                        <!-- CLEAN 2-COLUMN DROPDOWN FILTER BAR -->
-                        <div class="mt-5 pt-5 border-t border-white/15 grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                        <!-- COMPACT RIGHT-ALIGNED DROPDOWN FILTER BAR -->
+                        <div class="mt-5 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-end justify-end gap-3.5">
                             
-                            <!-- 1: ตัวกรอง "ประเภทการจ้าง" (Dropdown Select สบายตา ไม่รก) -->
-                            <div class="flex flex-col gap-2">
+                            <!-- 1: ตัวกรอง "ประเภทการจ้าง" (ขนาดกะทัดรัด ชิดฝั่งขวามือ) -->
+                            <div class="flex flex-col gap-1.5 w-full sm:w-64 lg:w-72">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-semibold text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fas fa-filter text-moph-gold"></i> ประเภทการจ้าง:
                                     </span>
-                                    <span id="selected-types-badge" class="px-2.5 py-0.5 rounded-full text-[11px] bg-white/20 text-emerald-100 font-medium border border-white/20">ทั้งหมด (5 ประเภท)</span>
+                                    <span id="selected-types-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20 text-emerald-100 font-medium border border-white/20 truncate max-w-[120px]">ทั้งหมด</span>
                                 </div>
-                                <div class="relative flex-1">
-                                    <select id="dash-emp-type-select" onchange="setDashEmpTypeFilter(this.value)" class="w-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-3.5 py-2.5 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-slate-900 transition cursor-pointer appearance-none pr-8">
+                                <div class="relative">
+                                    <select id="dash-emp-type-select" onchange="setDashEmpTypeFilter(this.value)" class="w-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-slate-900 transition cursor-pointer appearance-none pr-8">
                                         <option value="ALL" class="bg-slate-900 text-white font-medium">ทุกประเภทการจ้าง (ทั้งหมด)</option>
                                         <option value="พนักงานราชการ" class="bg-slate-900 text-white font-medium">🟡 พนักงานราชการ</option>
                                         <option value="ลูกจ้างประจำ" class="bg-slate-900 text-white font-medium">🟠 ลูกจ้างประจำ</option>
@@ -488,22 +488,22 @@
                                         <option value="ลูกจ้างชั่วคราว (รายเดือน)" class="bg-slate-900 text-white font-medium">🔵 ลูกจ้างชั่วคราว (รายเดือน)</option>
                                         <option value="ลูกจ้างชั่วคราวรายวัน/จ้างเหมา" class="bg-slate-900 text-white font-medium">🟣 ลูกจ้างรายวัน/จ้างเหมา</option>
                                     </select>
-                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-emerald-300">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-emerald-300">
                                         <i class="fas fa-chevron-down text-[10px]"></i>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- 2: ตัวกรอง "ประเภทหน่วยบริการ" (Dropdown Select) -->
-                            <div class="flex flex-col gap-2">
+                            <!-- 2: ตัวกรอง "ประเภทหน่วยบริการ" (ขนาดกะทัดรัด ชิดฝั่งขวามือ) -->
+                            <div class="flex flex-col gap-1.5 w-full sm:w-64 lg:w-72">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-semibold text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fas fa-hospital text-moph-gold"></i> ประเภทหน่วยบริการ:
                                     </span>
-                                    <span id="selected-unit-badge" class="px-2.5 py-0.5 rounded-full text-[11px] bg-white/20 text-emerald-100 font-medium border border-white/20">ทั้งหมด</span>
+                                    <span id="selected-unit-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20 text-emerald-100 font-medium border border-white/20">ทั้งหมด</span>
                                 </div>
-                                <div class="relative flex-1">
-                                    <select id="dash-unit-select" onchange="setDashUnitFilter(this.value)" class="w-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-3.5 py-2.5 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-slate-900 transition cursor-pointer appearance-none pr-8">
+                                <div class="relative">
+                                    <select id="dash-unit-select" onchange="setDashUnitFilter(this.value)" class="w-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-slate-900 transition cursor-pointer appearance-none pr-8">
                                         <option value="ทั้งหมด" class="bg-slate-900 text-white font-medium">ทุกประเภทหน่วยบริการ (ทั้งหมด)</option>
                                         <option value="สสจ." class="bg-slate-900 text-white font-medium">สสจ. (สำนักงานสาธารณสุขจังหวัด)</option>
                                         <option value="รพท." class="bg-slate-900 text-white font-medium">รพท. (โรงพยาบาลทั่วไป)</option>
@@ -511,7 +511,7 @@
                                         <option value="สสอ." class="bg-slate-900 text-white font-medium">สสอ. (สำนักงานสาธารณสุขอำเภอ)</option>
                                         <option value="รพ.สต." class="bg-slate-900 text-white font-medium">รพ.สต. (โรงพยาบาลส่งเสริมสุขภาพตำบล)</option>
                                     </select>
-                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-emerald-300">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none text-emerald-300">
                                         <i class="fas fa-chevron-down text-[10px]"></i>
                                     </div>
                                 </div>
