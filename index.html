@@ -2163,12 +2163,12 @@
         
         function exportStaffExcel() {
             const headers = [
-                "ลำดับ", "ตำแหน่งเลขที่", "สถานะตำแหน่ง", "อำเภอ จ.18", "คำนำหน้าหน่วยงาน จ.18",
-                "หน่วยงาน จ.18", "กลุ่มงาน จ.18", "หน่วยงานภายใน จ.18",
-                "อำเภอ (จริง)", "คำนำหน้าหน่วยงาน (จริง)", "หน่วยงาน (จริง)",
-                "ตำแหน่งสายงาน", "ประเภทตำแหน่ง", "ระดับ", "ประเภทเจ้าหน้าที่", "คำนำหน้า", "ชื่อ", "นามสกุล",
-                "เลขประจำตัวประชาชน", "สถานะการปฏิบัติราชการปัจจุบัน", "วัน เดือน ปี ที่บรรจุ", "วุฒิการศึกษาสูงสุด", "สาขาวิชาเอกของวุฒิสูงสุด",
-                "สาขาวุฒิบัตรความเชี่ยวชาญของวุฒิสูงสุด", "สถาบันการศึกษาของวุฒิสูงสุด", "วันที่สำเร็จการศึกษาของวุฒิสูงสุด", "เกรดเฉลี่ย",
+                "ตำแหน่งเลขที่", "สถานะตำแหน่ง", "การดำเนินงาน", "ประเภทเจ้าหน้าที่",
+                "สถานะการปฏิบัติราชการปัจจุบัน", "หน่วยงานตามปฏิบัติจริง", "อำเภอตามปฏิบัติ", "คำนำหน้าหน่วยงานตามปฏิบัติ",
+                "หน่วยงานตามปฏิบัติ", "หน่วยงานตาม จ.18", "อำเภอ จ.18", "คำนำหน้าหน่วยงาน จ.18",
+                "หน่วยงาน จ.18", "กลุ่มงาน จ.18", "หน่วยงานภายใน จ.18", "ตำแหน่งสายงาน",
+                "คำนำหน้า", "ชื่อ", "นามสกุล", "วัน เดือน ปี ที่บรรจุ",
+                "วุฒิการศึกษาในตำแหน่ง", "สาขาวิชาเอกของวุฒิในตำแหน่ง", "วันที่สำเร็จการศึกษาของวุฒิในตำแหน่ง",
                 "เลขใบประกอบ", "ใบประกอบ", "วันออกใบประกอบ", "วันหมดอายุ", "สถาบันออกใบประกอบ"
             ];
             
@@ -2182,7 +2182,7 @@
             let aoaData = [headers];
             let exportRowCount = 0;
             
-            rows.forEach((row, rowIndex) => {
+            rows.forEach((row) => {
                 if (row.id === 'staff-empty-filter-row' || row.style.display === 'none') return;
                 const rowText = row.innerText || '';
                 if (rowText.includes("กำลังโหลดข้อมูล") || rowText.includes("ยังไม่มีข้อมูล")) return;
@@ -2193,14 +2193,9 @@
                 let rowData = [];
                 // Process each column up to header count (ignoring action buttons at end)
                 for (let i = 0; i < headers.length; i++) {
-                    if (i === 0) {
-                        // Clean row number
-                        rowData.push(exportRowCount + 1);
-                    } else if (i < cols.length) {
-                        // Extract text and strip any alert tooltips/icons
+                    if (i < cols.length) {
                         let cellText = cols[i].innerText.trim();
-                        // For position number (col 1), remove any bell/warning text if any
-                        if (i === 1) {
+                        if (i === 0) {
                             cellText = cellText.replace(/[\r\n]+/g, ' ').replace(/ใบประกอบฯ.*$/, '').trim();
                         }
                         rowData.push(cellText);
@@ -2276,6 +2271,162 @@
             pendingImportRows = null;
         }
 
+                function parseExcelRowToStaffObject(row, colMap) {
+            const safeVal = (idx) => {
+                if (idx === undefined || idx === null || idx < 0) return '-';
+                if (row[idx] === undefined || row[idx] === null) return '-';
+                const s = String(row[idx]).trim();
+                return s === '' ? '-' : s;
+            };
+
+            let rowStaffType = safeVal(colMap.staff_type);
+            if (!rowStaffType || rowStaffType === '-') {
+                rowStaffType = (window.currentStaffFilter && window.currentStaffFilter !== 'ALL') ? window.currentStaffFilter : 'พนักงานกระทรวงสาธารณสุข';
+            }
+
+            return {
+                pos_no: safeVal(colMap.pos_no),
+                pos_status: safeVal(colMap.pos_status),
+                op_status: safeVal(colMap.op_status),
+                staff_type: rowStaffType,
+                duty_status: safeVal(colMap.duty_status),
+                actual_full_agency: safeVal(colMap.actual_full_agency),
+                actual_district: safeVal(colMap.actual_district),
+                actual_prefix: safeVal(colMap.actual_prefix),
+                actual_name: safeVal(colMap.actual_name),
+                j18_full_agency: safeVal(colMap.j18_full_agency),
+                agency_district: safeVal(colMap.agency_district),
+                agency_prefix: safeVal(colMap.agency_prefix),
+                agency_name: safeVal(colMap.agency_name),
+                agency_group: safeVal(colMap.agency_group),
+                agency_internal: safeVal(colMap.agency_internal),
+                pos_name: safeVal(colMap.pos_name),
+                pers_title: safeVal(colMap.pers_title),
+                pers_fname: safeVal(colMap.pers_fname),
+                pers_lname: safeVal(colMap.pers_lname),
+                pers_startdate: safeVal(colMap.pers_startdate),
+                pers_degree: safeVal(colMap.pers_degree),
+                major: safeVal(colMap.major),
+                pers_graddate: safeVal(colMap.pers_graddate),
+                lic_no: safeVal(colMap.lic_no),
+                lic_name: safeVal(colMap.lic_name),
+                lic_issue: safeVal(colMap.lic_issue),
+                lic_expire: safeVal(colMap.lic_expire),
+                lic_org: safeVal(colMap.lic_org)
+            };
+        }
+
+        function detectExcelColumnMap(jsonRows) {
+            // Default positional mapping matching the 29-column schema:
+            // [0: ลำดับ, 1: ตำแหน่งเลขที่, 2: สถานะตำแหน่ง, 3: การดำเนินงาน, 4: ประเภทเจ้าหน้าที่, 5: สถานะการปฏิบัติราชการปัจจุบัน,
+            //  6: หน่วยงานตามปฏิบัติจริง, 7: อำเภอตามปฏิบัติ, 8: คำนำหน้าหน่วยงานตามปฏิบัติ, 9: หน่วยงานตามปฏิบัติ,
+            //  10: หน่วยงานตาม จ.18, 11: อำเภอ จ.18, 12: คำนำหน้าหน่วยงาน จ.18, 13: หน่วยงาน จ.18, 14: กลุ่มงาน จ.18, 15: หน่วยงานภายใน จ.18,
+            //  16: ตำแหน่งสายงาน, 17: คำนำหน้า, 18: ชื่อ, 19: นามสกุล, 20: วัน เดือน ปี ที่บรรจุ,
+            //  21: วุฒิการศึกษาในตำแหน่ง, 22: สาขาวิชาเอกของวุฒิในตำแหน่ง, 23: วันที่สำเร็จการศึกษาของวุฒิในตำแหน่ง,
+            //  24: เลขใบประกอบ, 25: ใบประกอบ, 26: วันออกใบประกอบ, 27: วันหมดอายุ, 28: สถาบันออกใบประกอบ]
+            let defaultMap = {
+                pos_no: 0, pos_status: 1, op_status: 2, staff_type: 3, duty_status: 4,
+                actual_full_agency: 5, actual_district: 6, actual_prefix: 7, actual_name: 8,
+                j18_full_agency: 9, agency_district: 10, agency_prefix: 11, agency_name: 12, agency_group: 13, agency_internal: 14,
+                pos_name: 15, pers_title: 16, pers_fname: 17, pers_lname: 18, pers_startdate: 19,
+                pers_degree: 20, major: 21, pers_graddate: 22,
+                lic_no: 23, lic_name: 24, lic_issue: 25, lic_expire: 26, lic_org: 27
+            };
+
+            let headerRowIndex = -1;
+            for (let r = 0; r < Math.min(5, jsonRows.length); r++) {
+                const rowStr = (jsonRows[r] || []).map(c => String(c || '').trim());
+                if (rowStr.some(c => c.includes('ตำแหน่งเลขที่'))) {
+                    headerRowIndex = r;
+                    break;
+                }
+            }
+
+            if (headerRowIndex === -1) {
+                // Legacy 32-column detection fallback if row length >= 31
+                const sampleRow = jsonRows[2] || jsonRows[1] || [];
+                if (sampleRow.length >= 31) {
+                    return {
+                        dataStartIdx: 2,
+                        colMap: {
+                            pos_no: 1, pos_status: 2, op_status: -1,
+                            agency_district: 3, agency_prefix: 4, agency_name: 5, agency_group: 6, agency_internal: 7,
+                            actual_district: 8, actual_prefix: 9, actual_name: 10,
+                            pos_name: 11, staff_type: 14,
+                            pers_title: 15, pers_fname: 16, pers_lname: 17, duty_status: 19, pers_startdate: 20,
+                            pers_degree: 21, major: 22, pers_graddate: 25,
+                            lic_no: 27, lic_name: 28, lic_issue: 29, lic_expire: 30, lic_org: 31,
+                            actual_full_agency: -1, j18_full_agency: -1
+                        }
+                    };
+                }
+                return { dataStartIdx: 1, colMap: defaultMap };
+            }
+
+            const headers = (jsonRows[headerRowIndex] || []).map(c => String(c || '').replace(/\s+/g, ' ').trim());
+            // Check if row 0 does NOT have "ลำดับ" as first col (i.e. starts directly with ตำแหน่งเลขที่ at index 0)
+            const hasSeqCol = headers[0] === 'ลำดับ' || headers[0] === '#';
+            const offset = hasSeqCol ? 0 : -1;
+
+            const findCol = (exactList, partialList, fallbackIdx) => {
+                for (const ex of exactList) {
+                    const idx = headers.findIndex(h => h === ex);
+                    if (idx !== -1) return idx;
+                }
+                for (const pt of partialList) {
+                    const idx = headers.findIndex(h => h.includes(pt));
+                    if (idx !== -1) return idx;
+                }
+                return fallbackIdx >= 0 ? (fallbackIdx + offset) : -1;
+            };
+
+            const colMap = {
+                pos_no: findCol(['ตำแหน่งเลขที่'], ['ตำแหน่งเลขที่'], 1),
+                pos_status: findCol(['สถานะตำแหน่ง'], ['สถานะตำแหน่ง'], 2),
+                op_status: findCol(['การดำเนินงาน'], ['การดำเนินงาน'], 3),
+                staff_type: findCol(['ประเภทเจ้าหน้าที่'], ['ประเภทเจ้าหน้าที่', 'ประเภทการจ้าง'], 4),
+                duty_status: findCol(['สถานะการปฏิบัติราชการปัจจุบัน'], ['สถานะการปฏิบัติราชการ'], 5),
+                actual_full_agency: findCol(['หน่วยงานตามปฏิบัติจริง'], ['หน่วยงานตามปฏิบัติจริง'], 6),
+                actual_district: findCol(['อำเภอตามปฏิบัติ', 'อำเภอ (จริง)'], ['อำเภอตามปฏิบัติ', 'อำเภอ (จริง)'], 7),
+                actual_prefix: findCol(['คำนำหน้าหน่วยงานตามปฏิบัติ', 'คำนำหน้าหน่วยงาน (จริง)'], ['คำนำหน้าหน่วยงานตามปฏิบัติ', 'คำนำหน้าหน่วยงาน (จริง)'], 8),
+                actual_name: findCol(['หน่วยงานตามปฏิบัติ', 'หน่วยงาน (จริง)'], [], 9),
+                j18_full_agency: findCol(['หน่วยงานตาม จ.18'], ['หน่วยงานตาม จ.18'], 10),
+                agency_district: findCol(['อำเภอ จ.18'], ['อำเภอ จ.18'], 11),
+                agency_prefix: findCol(['คำนำหน้าหน่วยงาน จ.18'], ['คำนำหน้าหน่วยงาน จ.18'], 12),
+                agency_name: findCol(['หน่วยงาน จ.18'], ['หน่วยงาน จ.18'], 13),
+                agency_group: findCol(['กลุ่มงาน จ.18'], ['กลุ่มงาน จ.18'], 14),
+                agency_internal: findCol(['หน่วยงานภายใน จ.18'], ['หน่วยงานภายใน จ.18'], 15),
+                pos_name: findCol(['ตำแหน่งสายงาน'], ['ตำแหน่งสายงาน'], 16),
+                pers_title: findCol(['คำนำหน้า'], [], 17),
+                pers_fname: findCol(['ชื่อ'], [], 18),
+                pers_lname: findCol(['นามสกุล'], ['นามสกุล'], 19),
+                pers_startdate: findCol(['วัน เดือน ปี ที่บรรจุ'], ['ที่บรรจุ'], 20),
+                pers_degree: findCol(['วุฒิการศึกษาในตำแหน่ง', 'วุฒิการศึกษาสูงสุด'], ['วุฒิการศึกษา'], 21),
+                major: findCol(['สาขาวิชาเอกของวุฒิในตำแหน่ง', 'สาขาวิชาเอกของวุฒิสูงสุด'], ['สาขาวิชาเอก'], 22),
+                pers_graddate: findCol(['วันที่สำเร็จการศึกษาของวุฒิในตำแหน่ง', 'วันที่สำเร็จการศึกษาของวุฒิสูงสุด'], ['วันที่สำเร็จการศึกษา'], 23),
+                lic_no: findCol(['เลขใบประกอบ'], ['เลขใบประกอบ'], 24),
+                lic_name: findCol(['ใบประกอบ'], [], 25),
+                lic_issue: findCol(['วันออกใบประกอบ'], ['วันออกใบประกอบ'], 26),
+                lic_expire: findCol(['วันหมดอายุ'], ['วันหมดอายุ'], 27),
+                lic_org: findCol(['สถาบันออกใบประกอบ'], ['สถาบันออกใบประกอบ'], 28)
+            };
+
+            // Determine data start row (skip sub-header row if next row is also header or empty)
+            let dataStartIdx = headerRowIndex + 1;
+            if (jsonRows[dataStartIdx]) {
+                const nextRowFirst = String(jsonRows[dataStartIdx][colMap.pos_no >= 0 ? colMap.pos_no : 0] || '').trim();
+                if (nextRowFirst.includes('ตำแหน่ง') || nextRowFirst === '') {
+                    // Check if subheader row
+                    const nextStr = (jsonRows[dataStartIdx] || []).join(' ');
+                    if (nextStr.includes('อำเภอ') || nextStr.includes('คำนำหน้า')) {
+                        dataStartIdx++;
+                    }
+                }
+            }
+
+            return { dataStartIdx, colMap };
+        }
+
         function importStaffExcel(input) {
             if (!input.files || input.files.length === 0) return;
             const file = input.files[0];
@@ -2294,20 +2445,27 @@
                     const worksheet = workbook.Sheets[firstSheetName];
                     
                     const json = XLSX.utils.sheet_to_json(worksheet, {header: 1});
-                    
-                    // ตัดหัวตาราง 2 บรรทัดแรกทิ้ง
-                    let dataRows = json.slice(2);
-                    
-                    // กรองข้อมูลเฉพาะแถวที่มีข้อมูลจริงๆ (อย่างน้อยต้องมีคำนำหน้าหน่วยงาน หรืออำเภอ)
-                    let validRows = dataRows.filter(row => row && row.length > 0 && (row[1] || row[2]));
-                    
-                    if (validRows.length === 0) {
+                    if (!json || json.length < 2) {
                         alert('ไม่พบข้อมูลในไฟล์ Excel หรือรูปแบบไม่ถูกต้อง');
                         input.value = '';
                         return;
                     }
 
-                    pendingImportRows = validRows;
+                    const { dataStartIdx, colMap } = detectExcelColumnMap(json);
+                    const dataRows = json.slice(dataStartIdx);
+
+                    const parsedObjects = dataRows
+                        .filter(row => row && row.length > 0 && row.some(cell => cell !== undefined && cell !== null && String(cell).trim() !== ''))
+                        .map(row => parseExcelRowToStaffObject(row, colMap))
+                        .filter(obj => (obj.pos_no && obj.pos_no !== '-') || (obj.agency_name && obj.agency_name !== '-') || (obj.actual_name && obj.actual_name !== '-'));
+
+                    if (parsedObjects.length === 0) {
+                        alert('ไม่พบข้อมูลในไฟล์ Excel หรือรูปแบบไม่ถูกต้อง');
+                        input.value = '';
+                        return;
+                    }
+
+                    pendingImportRows = parsedObjects;
                     pendingImportInput = input;
 
                     // แสดง Pop-up ยืนยันข้อมูลก่อนอัพโหลด (กลางหน้าจอ)
@@ -2319,23 +2477,22 @@
                     const submitBtn = document.getElementById('import-confirm-submit-btn');
 
                     if (fileNameEl) fileNameEl.innerText = file.name;
-                    if (countEl) countEl.innerText = validRows.length + ' รายการ';
+                    if (countEl) countEl.innerText = parsedObjects.length.toLocaleString() + ' รายการ';
 
                     // แสดงตัวอย่าง 5 รายการแรก
                     if (previewTbody) {
                         previewTbody.innerHTML = '';
-                        const previewSlice = validRows.slice(0, 5);
-                        previewSlice.forEach((r, idx) => {
-                            const getC = (i) => (r[i] !== undefined && r[i] !== null && String(r[i]).trim() !== '') ? String(r[i]).trim() : '-';
+                        const previewSlice = parsedObjects.slice(0, 5);
+                        previewSlice.forEach((item, idx) => {
                             const tr = document.createElement('tr');
                             tr.className = 'hover:bg-gray-50';
                             tr.innerHTML = `
                                 <td class="py-1.5 px-2.5 text-center text-gray-400 font-medium">${idx + 1}</td>
-                                <td class="py-1.5 px-2.5 font-bold text-moph">${getC(1)}</td>
-                                <td class="py-1.5 px-2.5"><span class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-gray-100 text-gray-700 font-medium">${getC(2)}</span></td>
-                                <td class="py-1.5 px-2.5 text-gray-700">${getC(5)}</td>
-                                <td class="py-1.5 px-2.5 text-gray-700">${getC(11)}</td>
-                                <td class="py-1.5 px-2.5"><span class="text-[11px] font-semibold text-emerald-700">${getC(14)}</span></td>
+                                <td class="py-1.5 px-2.5 font-bold text-moph">${item.pos_no || '-'}</td>
+                                <td class="py-1.5 px-2.5"><span class="inline-block px-1.5 py-0.5 rounded text-[11px] bg-gray-100 text-gray-700 font-medium">${item.pos_status || '-'}</span></td>
+                                <td class="py-1.5 px-2.5 text-gray-700">${item.agency_name !== '-' ? item.agency_name : (item.actual_name || '-')}</td>
+                                <td class="py-1.5 px-2.5 text-gray-700">${item.pos_name || '-'}</td>
+                                <td class="py-1.5 px-2.5"><span class="text-[11px] font-semibold text-emerald-700">${item.staff_type || '-'}</span></td>
                             `;
                             previewTbody.appendChild(tr);
                         });
@@ -2343,7 +2500,7 @@
 
                     if (submitBtn) {
                         submitBtn.onclick = function() {
-                            executeImportStaffRows(validRows);
+                            executeImportStaffRows(parsedObjects);
                             closeImportConfirmModal();
                         };
                     }
